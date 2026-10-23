@@ -3,13 +3,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { Fuel, ShieldCheck, UserCog, UserRound, Languages } from 'lucide-react';
+import { ShieldCheck, UserCog, UserRound, Languages } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useAuth } from '../lib/auth';
 import { CLOUD } from '../lib/supabase';
 import { db } from '../lib/db';
 import { setLang } from '../lib/i18n';
 import { Field, Button } from '../components/ui';
+import { LogoMark, LogoPicker } from '../components/Logo';
 
 const schema = z.object({ email: z.string().email('Email invalide'), password: z.string().min(6, '6 caractères minimum') });
 
@@ -26,8 +27,8 @@ export default function Login() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-50 via-white to-ink-100 p-4">
       <div className="w-full max-w-md">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 rounded-2xl bg-brand-600 p-4 text-white shadow-lg"><Fuel size={32} /></div>
-          <h1 className="text-3xl font-extrabold text-ink-900">Pompa</h1>
+          <div className="mb-2"><LogoMark size={84} /></div>
+          <h1 className="text-3xl font-extrabold tracking-tight"><span className="text-brand-600">POM</span><span className="text-accent-500">PA</span></h1>
           <p className="text-sm text-ink-500">{t('auth.tagline')}</p>
         </div>
         <div className="card !p-6">
@@ -50,6 +51,7 @@ export default function Login() {
             </div>
           )}
         </div>
+        <div className="mt-4"><LogoPicker /></div>
         <button className="btn-ghost mx-auto mt-4" onClick={() => setLang(i18n.language === 'ar' ? 'fr' : 'ar')}><Languages size={16} /> {i18n.language === 'ar' ? 'Français' : 'العربية'}</button>
       </div>
     </div>

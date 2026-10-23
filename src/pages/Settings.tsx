@@ -10,6 +10,7 @@ import { remove, save } from '../lib/db';
 import { setLang } from '../lib/i18n';
 import { money, vol } from '../lib/format';
 import type { Fuel, Nozzle, Pump, Tank } from '../lib/types';
+import { LogoPicker } from '../components/Logo';
 import { Badge, Button, Field, Modal, PageHeader } from '../components/ui';
 import { useToast } from '../components/Toast';
 
@@ -60,6 +61,8 @@ export default function Settings() {
           {[['fr', 'Français'], ['ar', 'العربية']].map(([k, l]) => <Button key={k} variant={i18n.language === k ? 'primary' : 'ghost'} onClick={() => setLang(k)}>{l}</Button>)}
         </div>
       </section>
+
+      <section className="card mb-4"><h2 className="mb-3 font-bold text-ink-900">{t('settings.logo')}</h2><LogoPicker /></section>
 
       <Sec title={t('settings.fuels')} onAdd={() => setDlg({ kind: 'fuel' })}>
         {d.fuels.map((f) => <Item key={f.id} title={<span className="flex items-center gap-2"><i className="inline-block h-3 w-3 rounded-full" style={{ background: f.color }} />{f.name}</span>} sub={money(f.price) + ' / L'} onEdit={() => setDlg({ kind: 'fuel', row: f })} onDelete={() => del('fuels', f.id)} />)}

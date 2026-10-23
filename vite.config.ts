@@ -12,7 +12,7 @@ export default defineConfig({
         name: 'Pompa – Gestion de station',
         short_name: 'Pompa',
         description: 'Gestion de station-service : cuves, pompes, postes, recettes et stock.',
-        theme_color: '#ea580c',
+        theme_color: '#1e5aa8',
         background_color: '#f8fafc',
         display: 'standalone',
         orientation: 'portrait',

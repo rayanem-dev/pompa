@@ -48,6 +48,7 @@ const fr = {
   },
   team: { sub: 'Comptes de vos pompistes', add: 'Nouveau pompiste', name: 'Nom', role: 'Rôle', status: 'Statut', deactivate: 'Désactiver', activate: 'Activer' },
   settings: {
+    logo: 'Logo de l’application',
     general: 'Général', station: 'Station', currency: 'Monnaie', expires: 'Abonnement jusqu’au', language: 'Langue', fuels: 'Carburants et prix',
     tanks: 'Cuves', pumps: 'Pompes et pistolets', addNozzle: 'Ajouter un pistolet', index: 'Index', price: 'Prix / L', color: 'Couleur',
     capacity: 'Capacité', initial: 'Volume initial', minLevel: 'Seuil bas',

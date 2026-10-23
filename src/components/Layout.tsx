@@ -1,10 +1,11 @@
 import { Suspense } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LayoutDashboard, Timer, Droplets, Truck, Package, BarChart3, Users, Settings, Building2, LogOut, Wifi, WifiOff, RefreshCw, Languages, Fuel } from 'lucide-react';
+import { LayoutDashboard, Timer, Droplets, Truck, Package, BarChart3, Users, Settings, Building2, LogOut, Wifi, WifiOff, RefreshCw, Languages } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useSync, syncNow } from '../lib/sync';
 import { setLang } from '../lib/i18n';
+import { Logo } from './Logo';
 import { CLOUD } from '../lib/supabase';
 
 export default function Layout() {
@@ -40,13 +41,7 @@ export default function Layout() {
   return (
     <div className="min-h-screen md:flex">
       <aside className="no-print hidden w-64 shrink-0 flex-col border-e border-ink-100 bg-white p-4 md:flex">
-        <div className="mb-6 flex items-center gap-2.5 px-2">
-          <div className="rounded-xl bg-brand-600 p-2 text-white"><Fuel size={20} /></div>
-          <div>
-            <div className="text-lg font-extrabold leading-none text-ink-900">Pompa</div>
-            <div className="max-w-[10rem] truncate text-xs text-ink-500">{station?.name ?? 'Super admin'}</div>
-          </div>
-        </div>
+        <div className="mb-6 px-2"><Logo size={36} subtitle={station?.name ?? 'Super admin'} /></div>
         <nav className="flex flex-1 flex-col gap-1">
           {items.map((i) => (
             <NavLink key={i.to} to={i.to} end={i.to === '/'} className={link(false)}>
@@ -59,10 +54,7 @@ export default function Layout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-ink-100 bg-white/90 px-4 py-2.5 backdrop-blur md:hidden">
-          <div className="flex items-center gap-2">
-            <div className="rounded-lg bg-brand-600 p-1.5 text-white"><Fuel size={16} /></div>
-            <span className="font-extrabold text-ink-900">{station?.name ?? 'Pompa'}</span>
-          </div>
+          <Logo size={28} />
           <div className="flex items-center gap-1">
             <button className="btn-ghost !p-2" onClick={() => setLang(i18n.language === 'ar' ? 'fr' : 'ar')} aria-label="lang"><Languages size={18} /></button>
             <button className="btn-ghost !p-2" onClick={signOut} aria-label="logout"><LogOut size={18} /></button>

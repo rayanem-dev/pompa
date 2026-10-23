@@ -81,7 +81,7 @@ export const Button = ({ variant = 'primary', className = '', ...p }: ButtonHTML
   <button {...p} className={`${variants[variant]} ${className}`} />
 );
 
-export function Progress({ value, max, color = '#f97316', warn }: { value: number; max: number; color?: string; warn?: boolean }) {
+export function Progress({ value, max, color = '#2f6fbf', warn }: { value: number; max: number; color?: string; warn?: boolean }) {
   const pct = Math.max(0, Math.min(100, (value / (max || 1)) * 100));
   return (
     <div className="h-2.5 w-full overflow-hidden rounded-full bg-ink-100">

@@ -50,6 +50,7 @@ const ar: Dict = {
   },
   team: { sub: 'حسابات العمال', add: 'عامل جديد', name: 'الاسم', role: 'الدور', status: 'الحالة', deactivate: 'تعطيل', activate: 'تفعيل' },
   settings: {
+    logo: 'شعار التطبيق',
     general: 'عام', station: 'المحطة', currency: 'العملة', expires: 'الاشتراك حتى', language: 'اللغة', fuels: 'الوقود والأسعار',
     tanks: 'الخزانات', pumps: 'المضخات والمسدسات', addNozzle: 'إضافة مسدس', index: 'العداد', price: 'السعر / لتر', color: 'اللون',
     capacity: 'السعة', initial: 'الحجم الأولي', minLevel: 'الحد الأدنى',
