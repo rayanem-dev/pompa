@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { creer } = require('./aide');
+const { creer } = require(process.env.POMPA_BACKEND === 'php' ? './aide-php' : './aide');
 const app = creer(); const { call, run, env, ok, fail, get, b64 } = app; const T = {};
 
 test('installation : clé obligatoire, un seul compte éditeur', () => {

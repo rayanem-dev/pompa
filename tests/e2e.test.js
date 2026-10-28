@@ -5,13 +5,21 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
 let chromium = null; try { ({ chromium } = require('playwright')); } catch (e) { try { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); } catch (e2) { /* absent */ } }
 
-const PORT = 8799; const BASE = 'http://localhost:' + PORT;
+const PHP = process.env.POMPA_BACKEND === 'php'; // même parcours contre la version PHP (base SQLite jetable, serveur « php -S »)
+const PORT = PHP ? 8798 : 8799; const BASE = 'http://localhost:' + PORT;
 let serveur; let nav; let dossier;
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 async function demarrer() {
-  dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'pompa-e2e-'));
-  serveur = spawn(process.execPath, [path.join(__dirname, '..', 'dev', 'server.js')], { env: Object.assign({}, process.env, { POMPA_PORT: String(PORT), POMPA_DATA: dossier }), stdio: 'ignore' });
-  for (let i = 0; i < 80; i += 1) { try { const r = await fetch(BASE + '/api?ping=1'); if (r.ok) return; } catch (e) { /* pas prêt */ } await attendre(250); }
+  if (PHP) {
+    const { execFileSync } = require('node:child_process'); const { creer } = require('./aide-php'); const { seed } = require('../dev/seed');
+    execFileSync(process.execPath, [path.join(__dirname, '..', 'dev', 'build.js')], { stdio: 'ignore' });
+    const app = creer(); seed(app);
+    serveur = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', path.join(__dirname, '..', 'dist', 'php')], { env: Object.assign({}, process.env, { POMPA_CONFIG: app.conf, PHP_CLI_SERVER_WORKERS: '4' }), stdio: 'ignore' });
+  } else {
+    dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'pompa-e2e-'));
+    serveur = spawn(process.execPath, [path.join(__dirname, '..', 'dev', 'server.js')], { env: Object.assign({}, process.env, { POMPA_PORT: String(PORT), POMPA_DATA: dossier }), stdio: 'ignore' });
+  }
+  for (let i = 0; i < 120; i += 1) { try { const r = await fetch(BASE + (PHP ? '/api.php?ping=1' : '/api?ping=1')); if (r.ok) return; } catch (e) { /* pas prêt */ } await attendre(250); }
   throw new Error('serveur non démarré');
 }
 async function connexion(ctx, code, email, mdp, lang) {

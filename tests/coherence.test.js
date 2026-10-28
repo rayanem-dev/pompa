@@ -46,3 +46,18 @@ test('les fichiers du serveur se chargent dans n\'importe quel ordre (Apps Scrip
   assert.strictEqual(ctx.rpc(null, 'appInfo', []).ok, true);
   assert.strictEqual(vm.runInContext('typeof doGet + typeof doPost + typeof rpc', ctx), 'functionfunctionfunction');
 });
+
+test('le schéma PHP / MySQL est généré depuis Config.gs (node dev/gen-php-schema.js)', () => {
+  const g = require('../dev/gen-php-schema');
+  assert.strictEqual(fs.readFileSync(path.join(racine, 'php', 'inc', 'tables.php'), 'utf8'), g.php, 'php/inc/tables.php périmé');
+  assert.strictEqual(fs.readFileSync(path.join(racine, 'php', 'schema.sql'), 'utf8'), g.sql, 'php/schema.sql périmé');
+});
+
+test('les messages d\'erreur et les fonctions exposées de la version PHP sont ceux du serveur Apps Script', () => {
+  const gs = JSON.parse(loadApp().run('JSON.stringify(Object.keys(HANDLERS))')).sort(); const php = fs.readFileSync(path.join(racine, 'php', 'inc', 'main.php'), 'utf8');
+  const fns = [...php.matchAll(/'([a-zA-Z]+)' => \$H\(/g)].map((m) => m[1]).sort(); assert.deepStrictEqual(fns, gs.filter((x) => !['changelog'].includes(x)));
+  const erreurs = (src) => new Set([...src.matchAll(/httpErr_\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\'/g, "'")));
+  const jsAll = new Set(); fs.readdirSync(path.join(racine, 'serveur')).filter((f) => f.endsWith('.gs')).forEach((f) => erreurs(fs.readFileSync(path.join(racine, 'serveur', f), 'utf8')).forEach((m) => jsAll.add(m)));
+  const phpAll = new Set(); fs.readdirSync(path.join(racine, 'php', 'inc')).filter((f) => f.endsWith('.php')).forEach((f) => erreurs(fs.readFileSync(path.join(racine, 'php', 'inc', f), 'utf8')).forEach((m) => phpAll.add(m)));
+  const hors = [...phpAll].filter((m) => !jsAll.has(m)); assert.deepStrictEqual(hors, [], 'messages PHP absents du serveur Apps Script (donc non traduits)');
+});

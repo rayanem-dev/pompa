@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { creer } = require('./aide');
+const { creer } = require(process.env.POMPA_BACKEND === 'php' ? './aide-php' : './aide');
 const app = creer(); const { call, run, ok, fail, env } = app; const T = {};
 const cuve = (nom) => ok(call(T.g, 'cuves')).find((c) => c.nom === nom);
 const cfg = () => ok(call(T.g, 'configuration'));

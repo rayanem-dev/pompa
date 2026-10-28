@@ -1,0 +1,126 @@
+<?php
+declare(strict_types=1);
+/**
+ * Point d'entrée : sondes publiques (GET), API (POST {token, fn, args}) et table des fonctions HANDLERS avec leurs profils (roles) et l'indicateur d'écriture (write).
+ * Même interface que le serveur Google Apps Script : le site (web/) fonctionne à l'identique avec l'un ou l'autre.
+ */
+const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
+
+$CHANGELOG = [['v' => '1.0.0', 'date' => '2026-10-28', 'titre' => 'Première version', 'points' => [
+    'Postes des pompistes : index de départ et de fin de chaque pistolet, argent remis (espèces, carte, bons) et écart de caisse calculé automatiquement.',
+    'Cuves : stock théorique (reçu moins vendu), jaugeage réel et alerte en cas d’écart ou de niveau bas.',
+    'Livraisons de carburant : bon de livraison, volume facturé comparé au volume réellement reçu, paiement du fournisseur.',
+    'Petit stock : huiles, filtres et consommables, ventes au comptoir rattachées au poste, alertes de stock bas.',
+    'Tableau de bord du gérant : litres vendus, recettes, écarts, niveau des cuves.',
+    'Rapports par période : par pompiste, par carburant, livraisons, pertes de cuve, résultat ; export CSV.',
+    'Aide intégrée par profil, français, arabe (de droite à gauche) et anglais ; thème clair et sombre ; installable sur le téléphone.',
+    '# Réglages : carburants et prix, cuves, pompes et pistolets, tolérances d’écart, équipe et profils (gérant, responsable, pompiste).',
+    '# Correction d’un poste clôturé et annulation d’un poste ouvert par erreur (tracées).',
+    '§ Console de l’éditeur : stations clientes, licences, essais, prospects, connexions et accès support.']]];
+function changelogView(string $mode): array {
+    global $CHANGELOG; $out = [];
+    foreach ($CHANGELOG as $v) {
+        $pts = [];
+        foreach ($v['points'] as $p) { if (strpos($p, '§ ') === 0) { if ($mode !== 'proprio') continue; } elseif (strpos($p, '# ') === 0) { if ($mode !== 'proprio' && $mode !== 'staff') continue; } $pts[] = preg_replace('/^[§#] /u', '', $p); }
+        if ($pts) $out[] = ['v' => $v['v'], 'date' => $v['date'], 'titre' => $v['titre'], 'points' => $pts];
+    }
+    return $out;
+}
+function me_(array $u): array { $p = Params::get(); return ['user' => Agents::publicAgent($u), 'code' => Store::tenantCode(), 'owner' => Tenants::isOwner($u), 'canSetup' => $u['role'] === 'admin', 'version' => Cfg::VERSION, 'params' => ['prestataire' => $p['prestataire_nom']] + $p, 'config' => Station::configuration()]; }
+function agentsView_(array $list): array { return array_map(fn($a) => ['id' => $a['id'], 'nom' => $a['nom'], 'email' => $a['email'], 'role' => $a['role'], 'contrat' => $a['contrat'], 'tel' => $a['tel'], 'actif' => $a['actif'] === '1', 'cree_le' => $a['cree_le']], $list); }
+
+function publicFns(): array {
+    return [
+        'appInfo' => function ($a) {
+            $info = ['installe' => Setup::installed(), 'version' => Cfg::VERSION, 'shell' => Cfg::shell(), 'copyright' => Cfg::COPYRIGHT, 'nom' => Cfg::NOM, 'multi' => false, 'prestataire' => ''];
+            if (!$info['installe']) return $info; $info['multi'] = Tenants::multi(); $code = $a[0] ?? '';
+            if (!$info['multi'] || $code) { Tenants::use_($code); $info['prestataire'] = Params::get()['prestataire_nom']; }
+            Store::setTenant('', ''); return $info;
+        },
+        'login' => fn($a) => Auth::login($a[0] ?? '', $a[1] ?? '', $a[2] ?? ''),
+        'install' => function ($a) {
+            $cle = (string)(Props::get('INSTALL_KEY') ?? ''); if ($cle === '') throw httpErr_('Définissez d\'abord la propriété de script INSTALL_KEY (Paramètres du projet Apps Script)');
+            if (Setup::installed()) throw httpErr_('L\'application est déjà installée'); if ((string)($a[3] ?? '') !== $cle) throw httpErr_('Clé d\'installation incorrecte');
+            if (!validEmail_($a[0] ?? '')) throw httpErr_('Email invalide'); if (mb_strlen((string)($a[1] ?? '')) < 8) throw httpErr_('Mot de passe : 8 caractères minimum');
+            Setup::install(email_($a[0]), (string)$a[1], clip_($a[2] ?? '', 80)); Props::set('OWNER_EMAILS', email_($a[0])); return ['ok' => true];
+        },
+        'prospect' => fn($a) => Prospects::soumettre($a[0] ?? []),
+        'entreprises' => fn($a) => ['entreprises' => Tenants::vitrine()],
+        'changelog' => fn($a) => ['version' => Cfg::VERSION, 'copyright' => Cfg::COPYRIGHT, 'versions' => changelogView('tous')],
+        'charte' => fn($a) => ['editeur' => Tenants::contact()['nom'], 'sections' => [
+            ['titre' => 'Qui est responsable ?', 'texte' => 'L\'éditeur de ' . Cfg::NOM . ' héberge le service ; chaque station reste responsable des données de sa propre activité (postes, ventes, stocks, personnel).'],
+            ['titre' => 'Quelles données ?', 'texte' => 'Comptes des utilisateurs (nom, e-mail), configuration de la station, postes et index des pompes, livraisons et jaugeages des cuves, petit stock, dépenses.'],
+            ['titre' => 'Pourquoi ?', 'texte' => 'Uniquement pour faire fonctionner la gestion de la station : contrôle des quantités reçues et vendues, recettes des pompistes, stock.'],
+            ['titre' => 'Où sont-elles ?', 'texte' => 'Dans un classeur Google Sheets privé par station, sur le compte Google de l\'éditeur (ou, pour la version PHP, dans la base MySQL de l\'hébergeur). Aucune donnée n\'est vendue ni partagée.'],
+            ['titre' => 'Qui y accède ?', 'texte' => 'Les utilisateurs de la station selon leur profil. L\'éditeur peut ouvrir un espace pour du support ; chaque accès est journalisé.'],
+            ['titre' => 'Mots de passe', 'texte' => 'Les mots de passe ne sont jamais stockés en clair : seule une empreinte salée est conservée.'],
+            ['titre' => 'Durée de conservation', 'texte' => 'Tant que la licence est active. À la fin du contrat, les données peuvent être exportées puis supprimées sur demande.'],
+            ['titre' => 'Vos droits', 'texte' => 'Chaque personne peut demander l\'accès, la correction ou la suppression de ses données auprès de la station, ou de l\'éditeur.'],
+            ['titre' => 'Cookies et stockage local', 'texte' => 'Le navigateur mémorise seulement la langue, le thème et la session en cours. Aucun suivi publicitaire.']]],
+    ];
+}
+
+function handlers(): array {
+    $H = fn(array $roles, callable $fn, bool $write = false) => ['roles' => $roles, 'fn' => $fn, 'write' => $write];
+    return [
+        'me' => $H(TOUS_, fn($u, $a) => me_($u)), 'logout' => $H(TOUS_, fn($u, $a) => true), 'badges' => $H(TOUS_, fn($u, $a) => Rapports::badges($u)),
+        'monMotDePasse' => $H(TOUS_, function ($u, $a) { $o = $a[0] ?? []; if (!Agents::verify(Agents::get($u['id']), $o['actuel'] ?? '')) throw httpErr_('Mot de passe actuel incorrect'); Agents::setPassword($u, $u['id'], $o['nouveau'] ?? ''); return true; }, true),
+        'dashboard' => $H(TOUS_, fn($u, $a) => Rapports::dashboard($u)), 'rapport' => $H(STAFF_, fn($u, $a) => Rapports::rapport($u, $a[0] ?? null)),
+        'configuration' => $H(TOUS_, fn($u, $a) => Station::configuration()),
+        'carburantSave' => $H(['admin'], fn($u, $a) => Station::carburantSave($u, $a[0] ?? null), true), 'carburantDelete' => $H(['admin'], fn($u, $a) => Station::carburantDelete($u, $a[0] ?? ''), true),
+        'cuveSave' => $H(['admin'], fn($u, $a) => Station::cuveSave($u, $a[0] ?? null), true), 'cuveDelete' => $H(['admin'], fn($u, $a) => Station::cuveDelete($u, $a[0] ?? ''), true),
+        'pompeSave' => $H(['admin'], fn($u, $a) => Station::pompeSave($u, $a[0] ?? null), true), 'pompeDelete' => $H(['admin'], fn($u, $a) => Station::pompeDelete($u, $a[0] ?? ''), true),
+        'pistoletSave' => $H(['admin'], fn($u, $a) => Station::pistoletSave($u, $a[0] ?? null), true), 'pistoletDelete' => $H(['admin'], fn($u, $a) => Station::pistoletDelete($u, $a[0] ?? ''), true),
+        'posteCourant' => $H(TOUS_, fn($u, $a) => Postes::courant($u)), 'pistoletsLibres' => $H(TOUS_, fn($u, $a) => Postes::libres()),
+        'posteOuvrir' => $H(TOUS_, fn($u, $a) => Postes::ouvrir($u, $a[0] ?? null), true), 'posteCloturer' => $H(TOUS_, fn($u, $a) => Postes::cloturer($u, $a[0] ?? null), true),
+        'posteCorriger' => $H(STAFF_, fn($u, $a) => Postes::corriger($u, $a[0] ?? '', $a[1] ?? null), true), 'posteAnnuler' => $H(STAFF_, fn($u, $a) => Postes::annuler($u, $a[0] ?? '', $a[1] ?? ''), true),
+        'postes' => $H(TOUS_, fn($u, $a) => Postes::liste($u, $a[0] ?? null)), 'poste' => $H(TOUS_, fn($u, $a) => Postes::get($u, $a[0] ?? '')),
+        'cuves' => $H(STAFF_, fn($u, $a) => Cuves::liste($u)), 'jaugeageCreer' => $H(STAFF_, fn($u, $a) => Cuves::jaugeageCreer($u, $a[0] ?? null), true), 'jaugeages' => $H(STAFF_, fn($u, $a) => Cuves::jaugeages($u, $a[0] ?? null)),
+        'livraisons' => $H(STAFF_, fn($u, $a) => Livraisons::liste($u, $a[0] ?? null)), 'livraisonCreer' => $H(STAFF_, fn($u, $a) => Livraisons::creer($u, $a[0] ?? null), true),
+        'livraisonPayer' => $H(STAFF_, fn($u, $a) => Livraisons::payer($u, $a[0] ?? '', $a[1] ?? 0), true), 'livraisonSupprimer' => $H(['admin'], fn($u, $a) => Livraisons::supprimer($u, $a[0] ?? ''), true),
+        'fournisseurs' => $H(STAFF_, fn($u, $a) => Livraisons::fournisseurs()), 'fournisseurSave' => $H(STAFF_, fn($u, $a) => Livraisons::fournisseurSave($u, $a[0] ?? null), true), 'fournisseurDelete' => $H(STAFF_, fn($u, $a) => Livraisons::fournisseurDelete($u, $a[0] ?? ''), true),
+        'produits' => $H(TOUS_, fn($u, $a) => Stock::liste($u, $a[0] ?? null)), 'produitSave' => $H(STAFF_, fn($u, $a) => Stock::produitSave($u, $a[0] ?? null), true), 'produitArchiver' => $H(STAFF_, fn($u, $a) => Stock::archiver($u, $a[0] ?? '', $a[1] ?? false), true),
+        'stockMouvement' => $H(TOUS_, fn($u, $a) => Stock::mouvement($u, $a[0] ?? null), true), 'mouvements' => $H(TOUS_, fn($u, $a) => Stock::mouvements($u, $a[0] ?? null)), 'alertes' => $H(STAFF_, fn($u, $a) => Stock::alertes()),
+        'depenses' => $H(STAFF_, fn($u, $a) => Depenses::liste($u, $a[0] ?? null)), 'depenseSave' => $H(STAFF_, fn($u, $a) => Depenses::save($u, $a[0] ?? null), true), 'depenseDelete' => $H(STAFF_, fn($u, $a) => Depenses::supprimer($u, $a[0] ?? ''), true),
+        'agentsManage' => $H(['admin'], fn($u, $a) => agentsView_(Agents::all())), 'agentCreate' => $H(['admin'], fn($u, $a) => Agents::create($u, $a[0] ?? []), true),
+        'agentUpdate' => $H(['admin'], fn($u, $a) => agentsView_([Agents::update($u, $a[0] ?? '', $a[1] ?? [])])[0], true),
+        'agentPassword' => $H(['admin'], function ($u, $a) { $p = (string)($a[1] ?? '') !== '' ? (string)$a[1] : Agents::genPassword(); Agents::setPassword($u, $a[0] ?? '', $p); return ['password' => $p]; }, true),
+        'paramsSave' => $H(['admin'], fn($u, $a) => Params::save($u, $a[0] ?? null), true), 'modeles' => $H(['admin'], fn($u, $a) => Setup::modeles()), 'modeleAppliquer' => $H(['admin'], fn($u, $a) => Setup::appliquerModele($u, $a[0] ?? '', bool_($a[1] ?? false)), true),
+        'changelogMoi' => $H(['agent', 'chef', 'admin', 'client'], fn($u, $a) => ['version' => Cfg::VERSION, 'copyright' => Cfg::COPYRIGHT, 'versions' => changelogView(Tenants::isOwner($u) ? 'proprio' : (($u['role'] === 'admin' || $u['role'] === 'chef') ? 'staff' : 'tous'))]),
+        'connexions' => $H(['admin'], function ($u, $a) { $out = ['maintenant' => gmdate('Y-m-d\TH:i:s') . '.000Z']; if (Tenants::isOwner($u)) { $out['entreprises'] = Tenants::activityAll($u); $out['journal'] = Auth::journal(); } else $out['gens'] = Auth::activity(); return $out; }),
+        'clients' => $H(['admin'], fn($u, $a) => Tenants::clients($u)), 'clientCreate' => $H(['admin'], fn($u, $a) => Tenants::create($u, $a[0] ?? []), true),
+        'prospects' => $H(['admin'], fn($u, $a) => Prospects::list_($u)), 'prospectUpdate' => $H(['admin'], fn($u, $a) => Prospects::update($u, $a[0] ?? '', $a[1] ?? []), true), 'prospectConvertir' => $H(['admin'], fn($u, $a) => Prospects::convertir($u, $a[0] ?? '', $a[1] ?? []), true),
+        'clientAcces' => $H(['admin'], fn($u, $a) => Tenants::access($u, $a[0] ?? '', $a[1] ?? null)), 'clientUtilisateurs' => $H(['admin'], fn($u, $a) => Tenants::users($u, $a[0] ?? '')), 'clientAdmins' => $H(['admin'], fn($u, $a) => Tenants::admins($u, $a[0] ?? '')),
+        'clientAdminUpdate' => $H(['admin'], fn($u, $a) => Tenants::adminUpdate($u, $a[0] ?? '', $a[1] ?? null), true), 'clientDelete' => $H(['admin'], fn($u, $a) => Tenants::remove($u, $a[0] ?? '', $a[1] ?? ''), true),
+        'editeurContact' => $H(['admin'], function ($u, $a) { Tenants::requireOwner($u); return Tenants::contact(); }), 'editeurContactSave' => $H(['admin'], fn($u, $a) => Tenants::setContact($u, $a[0] ?? []), true),
+        'apropos' => $H(['admin'], fn($u, $a) => Tenants::apropos($u)), 'commentaire' => $H(['admin'], fn($u, $a) => Tenants::commentaire($u, $a[0] ?? []), true),
+        'clientEnvoyer' => $H(['admin'], fn($u, $a) => Tenants::envoyerMessage($u, $a[0] ?? '', $a[1] ?? '', $a[2] ?? '')), 'clientTest' => $H(['admin'], fn($u, $a) => Tenants::test($u, $a[0] ?? '')), 'clientUpdate' => $H(['admin'], fn($u, $a) => Tenants::update($u, $a[0] ?? '', $a[1] ?? []), true),
+    ];
+}
+
+/** Exécute une fonction de l'API : { ok, data } ou { ok:false, error, code }. Les écritures sont sérialisées (verrou MySQL ou transaction). */
+function rpc($token, string $fn, $args): array {
+    try { return ['ok' => true, 'data' => dispatch_($token, $fn, is_array($args) ? array_values($args) : [])]; }
+    catch (PompaError $e) { return ['ok' => false, 'error' => $e->getMessage(), 'code' => $e->codeApp]; }
+    catch (Throwable $e) { error_log('pompa rpc ' . $fn . ' : ' . $e); return ['ok' => false, 'error' => 'Erreur interne : ' . (empty(Cfg::$conf['debug']) ? 'voir le journal du serveur' : $e->getMessage()), 'code' => 'ERREUR']; }
+}
+function dispatch_($token, string $fn, array $a) {
+    Store::setTenant('', ''); Cache::purge(); $pub = publicFns();
+    if (isset($pub[$fn])) return $pub[$fn]($a);
+    if (!empty(Cfg::$conf['testing']) && $fn === '__decalage') { Clock::$offset = (float)($a[0] ?? 0); Props::set('TEST_OFFSET', (string)Clock::$offset); return true; }
+    $H = handlers(); if (!isset($H[$fn])) throw httpErr_('Fonction inconnue : ' . $fn); $h = $H[$fn];
+    $exec = function () use ($token, $h, $a) { $u = Auth::resume($token); if (!in_array($u['role'], $h['roles'], true)) throw httpErr_('Accès refusé : ce profil n\'a pas ce droit', 'FORBIDDEN'); return $h['fn']($u, $a); };
+    if (!$h['write']) return $exec();
+    $mysql = Db::$driver === 'mysql'; if ($mysql) Db::q("SELECT GET_LOCK('pompa_write', 20)"); Db::$pdo->beginTransaction();
+    try { $r = $exec(); Db::$pdo->commit(); return $r; } catch (Throwable $e) { if (Db::$pdo->inTransaction()) Db::$pdo->rollBack(); throw $e; } finally { if ($mysql) Db::q("SELECT RELEASE_LOCK('pompa_write')"); }
+}
+
+/** Sondes publiques (GET) : ping, resolve, entreprises, prospect (formulaire d'essai encodé en base64). */
+function probe(array $q): array {
+    Store::setTenant('', '');
+    if (isset($q['ping'])) return ['ok' => true, 'version' => Cfg::VERSION];
+    if (isset($q['resolve'])) { $r = Tenants::resolve($q['resolve']); return ['ok' => true, 'nom' => $r['nom'], 'exec_url' => $r['exec_url']]; }
+    if (isset($q['entreprises'])) return ['ok' => true, 'entreprises' => Tenants::vitrine()];
+    if (!empty($q['prospect'])) { $raw = json_decode(base64_decode(strtr((string)$q['prospect'], '-_', '+/')), true); return Prospects::soumettre(is_array($raw) ? $raw : []); }
+    return ['ok' => true, 'nom' => Cfg::NOM, 'version' => Cfg::VERSION];
+}

@@ -1,0 +1,5 @@
+# Pompa : protège la configuration, le schéma et le code serveur (Apache).
+<FilesMatch "^(config\.php|config\.sample\.php|schema\.sql)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
