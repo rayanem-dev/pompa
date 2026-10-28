@@ -1,0 +1,58 @@
+// Textes commerciaux de Pompa en français, anglais et arabe : source unique du manuel, de la présentation, des e-mails et des flyers (kit/2 à 5).
+'use strict';
+const SIGNATURE = { nom: 'Rayane Redha Madani', court: 'Rayane M.', tel: '0670779792', email: 'rayanem@gmail.com' };
+const URL = process.env.POMPA_URL || 'https://rayanem-dev.github.io/pompa/';
+const T = {
+  fr: {
+    dir: 'ltr', nom: 'Pompa', langue: 'Français',
+    slogan: 'Chaque litre compté. Chaque dinar retrouvé.', sous: 'La gestion de votre station-service, simple, belle et dans votre poche.',
+    cta: 'Essai gratuit : nous préparons votre station en 24 h', essai: 'Demandez votre essai gratuit',
+    problemes: ['Des écarts de caisse que personne n’explique', 'Du carburant qui disparaît entre la livraison et la pompe', 'Des livraisons jamais vérifiées : facturé ou vraiment reçu ?', 'Un stock d’huiles et de filtres compté « à l’œil »', 'Aucune visibilité quand le gérant n’est pas là'],
+    points: [['⏱️', 'Postes des pompistes', 'Index de départ et de fin de chaque pistolet, argent remis (espèces, carte, bons) : l’écart de caisse se calcule tout seul.'], ['🛢️', 'Cuves sous contrôle', 'Stock théorique, jaugeage réel, alerte dès qu’un écart ou un niveau bas apparaît.'], ['🚚', 'Livraisons vérifiées', 'Bon de livraison, volume facturé comparé au volume reçu, dettes fournisseurs.'],
+      ['📦', 'Petit stock', 'Huiles, filtres, consommables : ventes au comptoir rattachées au poste, alertes de stock bas.'], ['📈', 'Chiffres clairs', 'Litres, recettes, pertes, marge estimée, par pompiste et par carburant ; export Excel.'], ['📱', 'Sur téléphone', 'Installable comme une application, en français, en arabe et en anglais.']],
+    roles: [['Le pompiste', 'Ouvre son poste, relève les index, vend au comptoir, clôture : tout est guidé, en 2 minutes.'], ['Le responsable', 'Suit les postes, fait les jaugeages, enregistre les livraisons, gère le stock.'], ['Le gérant', 'Voit tout, règle les prix, crée l’équipe, lit les rapports, où qu’il soit.']],
+    versions: [['Version Google', 'Gratuite à héberger : Google Apps Script et Google Sheets. Rien à installer sur un serveur.'], ['Version PHP / MySQL', 'Sur l’hébergement de votre choix : vos données chez vous.']],
+    pourquoi: ['Pensé avec des gérants de stations', 'Aucune formation longue : l’aide est dans l’application', 'Vos données restent à vous', 'Mises à jour automatiques'],
+    contact: 'Contact', manuel: 'Manuel d’utilisation', sommaire: 'Sommaire', version: 'Version', intro: 'Qu’est-ce que Pompa ?', pourPompiste: 'Pour le pompiste', pourStaff: 'Pour le responsable et le gérant', pourGerant: 'Pour le gérant', faq: 'Questions fréquentes', pourEditeur: 'Pour l’éditeur (vendeur de Pompa)',
+    introTexte: 'Pompa est une application de gestion pour stations-service. Elle fonctionne dans le navigateur et s’installe sur le téléphone comme une application. Chaque personne a son compte : le pompiste voit son poste, le responsable suit l’activité, le gérant voit tout.',
+    editeur: [['Créer une station cliente', 'Console › Stations › Nouveau client : code entreprise, nom, e-mail du gérant, fin de licence. Un message de bienvenue est prêt à envoyer.'], ['Suivre les demandes d’essai', 'Les demandes déposées sur la page d’accueil arrivent dans Prospects ; « Créer l’essai » prépare la station et envoie les accès.'], ['Gérer la licence', 'Statut (essai, actif, suspendu) et date de fin par station ; une licence expirée bloque aussitôt les connexions de cette station.'], ['Aider un client', 'Le mode support ouvre l’espace d’une station à la place de son gérant ; chaque accès est journalisé.'], ['Suivre les connexions et la version', 'La console montre qui est en ligne dans chaque station et si le site et le serveur sont à la même version.']],
+    capLegende: 'Capture d’écran', page: 'Page',
+    email: { objet1: 'Votre station-service : chaque litre compté, chaque dinar retrouvé', objet2: 'Pompa pour la direction : maîtriser pertes, écarts et livraisons', objet3: 'Je reviens vers vous : un essai gratuit de Pompa ?', salut: 'Bonjour', cordialement: 'Cordialement', ps: 'P.-S.',
+      court: 'Bonjour, je suis Rayane. Pompa aide les gérants de stations à contrôler les écarts de caisse, les cuves et les livraisons, depuis le téléphone. Essai gratuit, on prépare votre station en 24 h. Intéressé(e) ? ' },
+  },
+  en: {
+    dir: 'ltr', nom: 'Pompa', langue: 'English',
+    slogan: 'Every litre counted. Every dinar accounted for.', sous: 'Managing your service station — simple, beautiful and in your pocket.',
+    cta: 'Free trial: we set up your station within 24 h', essai: 'Ask for your free trial',
+    problemes: ['Cash gaps that nobody can explain', 'Fuel that vanishes between the delivery and the pump', 'Deliveries never checked: invoiced or really received?', 'Oil and filter stock counted “by eye”', 'No visibility when the manager is away'],
+    points: [['⏱️', 'Attendant shifts', 'Start and end index of every nozzle, money handed in (cash, card, coupons): the cash gap is calculated automatically.'], ['🛢️', 'Tanks under control', 'Theoretical stock, real gauging, an alert as soon as a gap or a low level appears.'], ['🚚', 'Checked deliveries', 'Delivery note, invoiced volume compared with received volume, supplier debts.'],
+      ['📦', 'Small stock', 'Oils, filters, consumables: counter sales tied to the shift, low stock alerts.'], ['📈', 'Clear figures', 'Litres, takings, losses, estimated margin, by attendant and by fuel; Excel export.'], ['📱', 'On your phone', 'Installable like an app, in French, Arabic and English.']],
+    roles: [['The attendant', 'Opens the shift, reads the indexes, sells at the counter, closes: everything is guided, in 2 minutes.'], ['The supervisor', 'Follows the shifts, takes the gaugings, records the deliveries, manages the stock.'], ['The manager', 'Sees everything, sets the prices, creates the team, reads the reports, wherever they are.']],
+    versions: [['Google version', 'Free to host: Google Apps Script and Google Sheets. Nothing to install on a server.'], ['PHP / MySQL version', 'On the hosting of your choice: your data stays with you.']],
+    pourquoi: ['Designed with station managers', 'No long training: the help is inside the app', 'Your data stays yours', 'Automatic updates'],
+    contact: 'Contact', manuel: 'User manual', sommaire: 'Contents', version: 'Version', intro: 'What is Pompa?', pourPompiste: 'For the attendant', pourStaff: 'For the supervisor and the manager', pourGerant: 'For the manager', faq: 'Frequently asked questions', pourEditeur: 'For the publisher (Pompa seller)',
+    introTexte: 'Pompa is a management application for service stations. It runs in the browser and installs on the phone like an app. Everyone has their own account: the attendant sees their shift, the supervisor follows the activity, the manager sees everything.',
+    editeur: [['Create a customer station', 'Console › Stations › New customer: company code, name, manager e-mail, licence end. A welcome message is ready to send.'], ['Follow trial requests', 'Requests sent from the home page land in Leads; “Create the trial” prepares the station and sends the access details.'], ['Manage the licence', 'Status (trial, active, suspended) and end date per station; an expired licence immediately blocks that station’s logins.'], ['Help a customer', 'Support mode opens a station’s space in place of its manager; every access is logged.'], ['Follow logins and version', 'The console shows who is online in each station and whether the site and the server are on the same version.']],
+    capLegende: 'Screenshot', page: 'Page',
+    email: { objet1: 'Your service station: every litre counted, every dinar accounted for', objet2: 'Pompa for management: control losses, gaps and deliveries', objet3: 'Following up: a free Pompa trial?', salut: 'Hello', cordialement: 'Kind regards', ps: 'P.S.',
+      court: 'Hello, I’m Rayane. Pompa helps station managers control cash gaps, tanks and deliveries from their phone. Free trial, we set up your station within 24 h. Interested? ' },
+  },
+  ar: {
+    dir: 'rtl', nom: 'بومبا', langue: 'العربية',
+    slogan: 'كل لتر محسوب، وكل دينار معلوم.', sous: 'تسيير محطة الوقود الخاصة بك، ببساطة وجمال وفي جيبك.',
+    cta: 'تجربة مجانية : نجهّز محطتك في 24 ساعة', essai: 'اطلب تجربتك المجانية',
+    problemes: ['فوارق في الصندوق لا يفسّرها أحد', 'وقود يختفي بين التوريد والمضخة', 'توريدات لا يُتحقق منها أبدًا : مفوتر أم مستلم فعلًا ؟', 'مخزون الزيوت والمرشحات يُعدّ « بالعين »', 'لا رؤية واضحة حين يغيب المسيّر'],
+    points: [['⏱️', 'مناوبات عمال المضخات', 'قراءة بداية ونهاية كل مسدس، والمبلغ المسلَّم (نقدًا، بطاقة، قسائم) : فارق الصندوق يُحسب تلقائيًا.'], ['🛢️', 'خزانات تحت المراقبة', 'المخزون النظري والقياس الفعلي وتنبيه فور ظهور فارق أو مستوى منخفض.'], ['🚚', 'توريدات موثّقة', 'وصل التسليم ومقارنة الحجم المفوتر بالحجم المستلم وديون الموردين.'],
+      ['📦', 'مخزون صغير', 'زيوت ومرشحات ومستهلكات : مبيعات المحل مرتبطة بالمناوبة وتنبيهات المخزون المنخفض.'], ['📈', 'أرقام واضحة', 'اللترات والإيرادات والخسائر والهامش المقدّر، حسب عامل المضخة وحسب الوقود ؛ تصدير إلى Excel.'], ['📱', 'على هاتفك', 'قابل للتثبيت كتطبيق، بالفرنسية والعربية والإنجليزية.']],
+    roles: [['عامل المضخة', 'يفتح مناوبته ويقرأ العدّادات ويبيع في المحل ويغلق : كل شيء موجَّه، في دقيقتين.'], ['المسؤول', 'يتابع المناوبات ويجري القياسات ويسجّل التوريدات ويسيّر المخزون.'], ['المسيّر', 'يرى كل شيء ويحدّد الأسعار وينشئ الفريق ويقرأ التقارير، أينما كان.']],
+    versions: [['نسخة Google', 'استضافة مجانية : Google Apps Script و Google Sheets. لا شيء يُثبَّت على خادم.'], ['نسخة PHP / MySQL', 'على الاستضافة التي تختارها : بياناتك عندك.']],
+    pourquoi: ['صُمّم بمشاركة مسيّري المحطات', 'لا حاجة إلى تكوين طويل : المساعدة داخل التطبيق', 'بياناتك ملك لك', 'تحديثات تلقائية'],
+    contact: 'للتواصل', manuel: 'دليل الاستعمال', sommaire: 'الفهرس', version: 'الإصدار', intro: 'ما هو بومبا ؟', pourPompiste: 'لعامل المضخة', pourStaff: 'للمسؤول والمسيّر', pourGerant: 'للمسيّر', faq: 'الأسئلة الشائعة', pourEditeur: 'للناشر (بائع بومبا)',
+    introTexte: 'بومبا تطبيق لتسيير محطات الوقود. يعمل في المتصفح ويُثبَّت على الهاتف كتطبيق. لكل شخص حسابه : عامل المضخة يرى مناوبته، والمسؤول يتابع النشاط، والمسيّر يرى كل شيء.',
+    editeur: [['إنشاء محطة زبونة', 'لوحة الناشر › المحطات › زبون جديد : رمز المؤسسة والاسم وبريد المسيّر ونهاية الرخصة. رسالة الترحيب جاهزة للإرسال.'], ['متابعة طلبات التجربة', 'الطلبات المرسلة من الصفحة الرئيسية تصل إلى « العملاء المحتملون » ؛ « إنشاء التجربة » يجهّز المحطة ويرسل بيانات الدخول.'], ['تسيير الرخصة', 'الحالة (تجربة، نشطة، موقوفة) وتاريخ النهاية لكل محطة ؛ الرخصة المنتهية تمنع فورًا اتصالات هذه المحطة.'], ['مساعدة زبون', 'وضع الدعم يفتح فضاء محطة نيابةً عن مسيّرها ؛ وكل دخول يُسجَّل.'], ['متابعة الاتصالات والإصدار', 'تعرض اللوحة من هو متصل في كل محطة وهل الموقع والخادم على الإصدار نفسه.']],
+    capLegende: 'لقطة شاشة', page: 'صفحة',
+    email: { objet1: 'محطتكم للوقود : كل لتر محسوب، وكل دينار معلوم', objet2: 'بومبا للإدارة : السيطرة على الخسائر والفوارق والتوريدات', objet3: 'متابعة : تجربة مجانية لبومبا ؟', salut: 'السلام عليكم', cordialement: 'مع أطيب التحيات', ps: 'ملاحظة :',
+      court: 'السلام عليكم، أنا رايان. بومبا يساعد مسيّري المحطات على مراقبة فوارق الصندوق والخزانات والتوريدات من الهاتف. تجربة مجانية ونجهّز محطتكم في 24 ساعة. هل يهمكم الأمر ؟ ' },
+  },
+};
+module.exports = { T, SIGNATURE, URL };

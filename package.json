@@ -9,7 +9,8 @@
     "test:php": "POMPA_BACKEND=php node --test tests/station.test.js tests/multistations.test.js tests/e2e.test.js && node --test tests/parite.test.js",
     "build": "node dev/build.js",
     "icons": "node dev/icons.js",
-    "logo": "node dev/choisir-logo.js"
+    "logo": "node dev/choisir-logo.js",
+    "kit": "node kit/1-captures.js && node kit/2-manuel.js && python3 kit/3-presentation.py && node kit/4-emails.js && node kit/5-flyer.js"
   },
   "license": "UNLICENSED"
 }

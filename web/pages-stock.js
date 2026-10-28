@@ -5,7 +5,7 @@ function StockPage() {
   function draw() {
     var q = normalise(f.q); var rows = all.filter(function (p) { return (!f.cat || p.categorie === f.cat) && (!f.bas || p.bas) && (!q || normalise(p.nom).indexOf(q) >= 0); });
     out.replaceChildren(rows.length ? rows.map(function (p) {
-      return h('div', { class: 'item' + (p.actif ? '' : ' off') }, h('span', { class: 'ico' }, p.categorie === 'huile' ? '🛢️' : p.categorie === 'filtre' ? '🧰' : p.categorie === 'consommable' ? '🧴' : '📦'), h('div', { class: 'main' }, h('b', null, p.nom), h('small', null, tr(CAT_LIB[p.categorie]) + ' · ' + money(p.prix_vente) + (staff ? ' · ' + tr('achat') + ' ' + money(p.prix_achat) : ''))),
+      return h('div', { class: 'item stockrow' + (p.actif ? '' : ' off') }, h('span', { class: 'ico' }, p.categorie === 'huile' ? '🛢️' : p.categorie === 'filtre' ? '🧰' : p.categorie === 'consommable' ? '🧴' : '📦'), h('div', { class: 'main' }, h('b', null, p.nom), h('small', null, tr(CAT_LIB[p.categorie]) + ' · ' + money(p.prix_vente) + (staff ? ' · ' + tr('achat') + ' ' + money(p.prix_achat) : ''))),
         h('div', { class: 'end' }, h('span', { class: 'badge ' + (p.rupture ? 'danger' : p.bas ? 'warn' : '') }, qte(p.stock, p.unite) + (p.unite === 'pce' ? '' : '')), p.rupture ? h('small', null, tr('Rupture')) : p.bas ? h('small', null, tr('Stock bas')) : null),
         h('button', { class: 'sm primary', type: 'button', disabled: !p.actif, onclick: function () { mouvementBox(p, load); } }, tr(staff ? 'Mouvement' : 'Vendre')), staff ? h('button', { class: 'sm ghost', type: 'button', 'aria-label': tr('Modifier'), onclick: function () { produitBox(p, load); } }, '✏️') : null);
     }) : empty('📦', all.length ? 'Aucun produit ne correspond' : 'Aucun produit'));

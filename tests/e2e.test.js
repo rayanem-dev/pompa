@@ -77,3 +77,15 @@ test('éditeur : la console liste les stations clientes', { skip }, async () => 
   await page.evaluate(() => { location.hash = '#/clients'; }); await page.waitForFunction(() => /Station du Sahara/.test(document.querySelector('main').innerText));
   assert.match(await page.locator('main').innerText(), /Station Al Amal/); assert.deepStrictEqual(page.__erreurs, []); await ctx.close();
 });
+
+test('téléphone : aucune page ne déborde horizontalement (français et arabe, gérant et pompiste)', { skip }, async () => {
+  for (const [lang, email] of [['fr', 'gerant@alamal.dz'], ['ar', 'gerant@alamal.dz'], ['ar', 'sofiane@alamal.dz']]) {
+    const ctx = await nav.newContext({ viewport: { width: 390, height: 800 } }); const page = await connexion(ctx, 'ALAMAL', email, 'demo1234', lang);
+    const routes = email.startsWith('gerant') ? ['/', '/postes', '/cuves', '/livraisons', '/stock', '/depenses', '/rapports', '/equipe', '/connexions', '/reglages', '/aide', '/apropos'] : ['/', '/postes', '/stock', '/aide'];
+    for (const r of routes) {
+      await page.evaluate((x) => { location.hash = '#' + x; }, r); await page.waitForTimeout(700);
+      const [sw, w] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); assert.ok(sw <= w + 1, `${lang} ${email} ${r} : largeur ${sw} > ${w}`);
+    }
+    assert.deepStrictEqual(page.__erreurs, []); await ctx.close();
+  }
+});

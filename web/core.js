@@ -70,6 +70,11 @@ function askBox(title, label, value, opts) {
   });
 }
 
+/* Les tableaux (y compris ceux de la console de l'éditeur) défilent horizontalement sur téléphone au lieu de déborder de la page. */
+new MutationObserver(function () {
+  document.querySelectorAll('table.table').forEach(function (t) { if (!t.parentNode.classList.contains('gridwrap')) { var w = document.createElement('div'); w.className = 'gridwrap'; t.parentNode.insertBefore(w, t); w.append(t); } });
+}).observe(document.documentElement, { childList: true, subtree: true });
+
 /* ---------- Langue ---------- */
 var I18N = window.I18N || {};
 var PREFIXES = {};

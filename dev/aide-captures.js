@@ -24,18 +24,21 @@ async function pour(langue, port, b) {
     return { ctx, page };
   };
   const aller = async (page, hash) => { await page.evaluate((x) => { location.hash = '#' + x; }, hash); await page.waitForTimeout(900); };
-  const photo = (page, nom, sel) => (sel ? page.locator(sel).first() : page).screenshot({ path: path.join(sortie, nom + '.png') });
+  const photo = async (page, nom, sel) => { // les fenêtres sont en position fixe : capture par rectangle (plus fiable que la capture d'élément en arabe)
+    if (!sel) return page.screenshot({ path: path.join(sortie, nom + '.png') });
+    await page.evaluate(() => window.scrollTo(0, 0)); const r = await page.locator(sel).first().boundingBox(); const [sx, sy] = [0, 0]; return page.screenshot({ path: path.join(sortie, nom + '.png'), clip: { x: Math.max(0, r.x + sx), y: Math.max(0, r.y + sy), width: Math.min(r.width, page.viewportSize().width), height: Math.min(r.height, page.viewportSize().height - Math.max(0, r.y)) } });
+  };
   // pompiste (mobile)
   let s = await ouvrir({ width: 400, height: 820 }, 'ALAMAL', 'sofiane@alamal.dz'); let page = s.page; await page.waitForTimeout(600);
-  await page.locator('button.big').first().click(); await page.waitForSelector('.dialog .nozzle'); await page.waitForTimeout(300); await photo(page, 'poste-ouvrir', '.dialog');
-  await page.locator('.dialog form button[type=submit]').click(); await page.waitForSelector('.poste-on'); await aller(page, '/stock'); await page.locator('.item', { hasText: /5W30/ }).locator('button.primary').click(); await page.waitForSelector('.dialog input[type=number]'); await page.waitForTimeout(300); await photo(page, 'stock-vendre', '.dialog');
+  await page.locator('button.big').first().click(); await page.waitForSelector('.dialog .nozzle'); await page.waitForTimeout(800); await photo(page, 'poste-ouvrir', '.dialog');
+  await page.locator('.dialog form button[type=submit]').click(); await page.waitForSelector('.poste-on'); await aller(page, '/stock'); await page.locator('.item', { hasText: /5W30/ }).locator('button.primary').click(); await page.waitForSelector('.dialog input[type=number]'); await page.waitForTimeout(800); await photo(page, 'stock-vendre', '.dialog');
   await page.locator('.dialog form button[type=submit]').click(); await page.waitForTimeout(3800); await aller(page, '/'); await page.locator('.poste-on button.primary').click(); await page.waitForSelector('.dialog .nozzle input[type=number]');
   const ins = page.locator('.dialog .nozzle input[type=number]'); const n = await ins.count(); for (let i = 0; i < n; i += 1) { const min = Number(await ins.nth(i).getAttribute('min')); await ins.nth(i).fill(String(min + 120 + i * 35)); }
-  await page.locator('.dialog input[type=number]').nth(n).fill('9000'); await page.locator('.dialog input[type=number]').nth(n + 1).fill('1500'); await page.waitForTimeout(300); await photo(page, 'poste-cloturer', '.dialog'); await s.ctx.close();
+  await page.locator('.dialog input[type=number]').nth(n).fill('9000'); await page.locator('.dialog input[type=number]').nth(n + 1).fill('1500'); await page.waitForTimeout(800); await photo(page, 'poste-cloturer', '.dialog'); await s.ctx.close();
   // gérant (ordinateur)
   s = await ouvrir({ width: 1200, height: 760 }, 'ALAMAL', 'gerant@alamal.dz'); page = s.page;
   for (const [h, nom] of [['/postes', 'postes-liste'], ['/cuves', 'cuves'], ['/stock', 'stock'], ['/rapports', 'rapports'], ['/equipe', 'equipe'], ['/reglages', 'reglages']]) { await aller(page, h); await photo(page, nom); }
-  await aller(page, '/livraisons'); await page.locator('button.primary').first().click(); await page.waitForSelector('.dialog select'); await page.waitForTimeout(400); await photo(page, 'livraison-nouvelle', '.dialog'); await s.ctx.close();
+  await aller(page, '/livraisons'); await page.locator('button.primary').first().click(); await page.waitForSelector('.dialog select'); await page.waitForTimeout(800); await photo(page, 'livraison-nouvelle', '.dialog'); await s.ctx.close();
   s = await ouvrir({ width: 1200, height: 760 }, 'NEUVE', 'gerant@neuve.dz'); page = s.page; await page.waitForSelector('.types'); await page.waitForTimeout(500); await photo(page, 'accueil-modele'); await s.ctx.close();
 }
 (async () => {
