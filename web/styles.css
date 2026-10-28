@@ -126,3 +126,5 @@ button.big { min-height: 52px; font-size: 1.05rem; padding: 12px 20px; }
 .aide-corps ol { padding-inline-start: 22px; margin: 8px 0; display: grid; gap: 6px; } .aide .astuce { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 8px 12px; } .aide-img { display: block; max-width: 100%; margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
 @media print { .side, .tabbar, .top, #pied, .no-print, .toast, .banner { display: none !important; } .app { display: block; } body { background: #fff; } .card { box-shadow: none; } }
 .kpi.accent small { color: inherit; opacity: .85; }
+.stack > * { min-width: 0; } .dialog { overflow-x: hidden; } .row.tri > * { flex: 1 1 88px; }
+.types button.type { display: block; width: 100%; font-weight: 500; text-align: center; } .types button.type h3 { margin-bottom: 4px; }

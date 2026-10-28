@@ -108,7 +108,7 @@ function clotureBox(cur, done) {
     });
   } }, h('p', { class: 'muted' }, trf('Poste {n} · ouvert à {h}', { n: p.num, h: hhmm(p.ouvert_le) })),
     cur.releves.map(function (x, i) { return h('div', { class: 'item nozzle' }, h('div', { class: 'main' }, h('b', null, x.nom), h('small', null, tr('Départ') + ' : ' + nf(x.debut) + ' · ' + money(x.prix) + ' / L'), lines[i]), ins[i]); }),
-    h('div', { class: 'row' }, field('Espèces', esp), field('Carte', car), field('Bons', bon)), sum, field('Note', note), box, h('div', { class: 'foot' }, btn));
+    h('div', { class: 'row tri' }, field('Espèces', esp), field('Carte', car), field('Bons', bon)), sum, field('Note', note), box, h('div', { class: 'foot' }, btn));
   m = modal('Clôturer mon poste', form, { wide: true });
 }
 
@@ -137,7 +137,7 @@ function corrigerBox(d, done) {
   var form = h('form', { class: 'stack', onsubmit: function (e) { e.preventDefault();
     act(btn, box, function () { return call('posteCorriger', x.id, { releves: d.releves.map(function (r, i) { return { id: r.id, fin: ins[i].value }; }), especes: esp.value, carte: car.value, bons: bon.value, note: motif.value }); }).then(function (r) { if (r) { m.close(); toast('Poste corrigé'); done(); } }); } },
     h('p', { class: 'msg warn' }, tr('La correction est tracée dans la note du poste.')), d.releves.map(function (r, i) { return field(r.nom + ' — ' + tr('Fin') + ' (' + tr('Départ') + ' ' + nf(r.debut) + ')', ins[i]); }),
-    h('div', { class: 'row' }, field('Espèces', esp), field('Carte', car), field('Bons', bon)), field('Motif', motif), box, h('div', { class: 'foot' }, btn));
+    h('div', { class: 'row tri' }, field('Espèces', esp), field('Carte', car), field('Bons', bon)), field('Motif', motif), box, h('div', { class: 'foot' }, btn));
   m = modal('Corriger le poste', form);
 }
 
