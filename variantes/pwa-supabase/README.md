@@ -1,3 +1,5 @@
+> **Version de référence conservée.** La version actuelle de Pompa (Google Apps Script ou PHP/MySQL) est à la racine du dépôt ; ce dossier garde la première version React + Supabase, hors ligne.
+
 # Pompa – gestion de station-service (PWA)
 
 Application web installable (PWA), hors ligne d'abord, en français et en arabe (RTL).

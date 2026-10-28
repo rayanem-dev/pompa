@@ -9,6 +9,8 @@ test('la version du site (version.json) est celle du serveur (CFG.VERSION) et du
   assert.strictEqual(v, loadApp().run('CFG.VERSION'));
   assert.strictEqual(v, JSON.parse(fs.readFileSync(path.join(racine, 'package.json'), 'utf8')).version);
   assert.strictEqual(loadApp().run('CHANGELOG[0].v'), v, 'la première entrée des nouveautés est la version courante');
+  assert.strictEqual(/const VERSION = '([^']+)'/.exec(fs.readFileSync(path.join(racine, 'php', 'inc', 'core.php'), 'utf8'))[1], v, 'version du serveur PHP');
+  assert.ok(fs.readFileSync(path.join(racine, 'php', 'inc', 'main.php'), 'utf8').includes("'v' => '" + v + "'"), 'nouveautés du serveur PHP');
 });
 
 test('tous les messages d\'erreur du serveur sont traduits en anglais et en arabe', () => {
