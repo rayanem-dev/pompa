@@ -3,3 +3,7 @@ dist
 .env
 .env.local
 *.log
+dev/data/
+php/data/
+php/config.php
+kit/_travail/

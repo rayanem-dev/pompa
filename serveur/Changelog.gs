@@ -1,0 +1,31 @@
+/**
+ * Nouveautés par version. Marqueurs en début de point : « # » = réservé aux gérants et responsables, « § » = réservé à l'éditeur.
+ * Public (page d'accueil, pompistes) : points sans marqueur ; gérant : sans « § » ; éditeur : tout (marqueurs retirés).
+ */
+var CHANGELOG = [
+  { v: '1.0.0', date: '2026-10-28', titre: 'Première version', points: [
+    'Postes des pompistes : index de départ et de fin de chaque pistolet, argent remis (espèces, carte, bons) et écart de caisse calculé automatiquement.',
+    'Cuves : stock théorique (reçu moins vendu), jaugeage réel et alerte en cas d’écart ou de niveau bas.',
+    'Livraisons de carburant : bon de livraison, volume facturé comparé au volume réellement reçu, paiement du fournisseur.',
+    'Petit stock : huiles, filtres et consommables, ventes au comptoir rattachées au poste, alertes de stock bas.',
+    'Tableau de bord du gérant : litres vendus, recettes, écarts, niveau des cuves.',
+    'Rapports par période : par pompiste, par carburant, livraisons, pertes de cuve, résultat ; export CSV.',
+    'Aide intégrée par profil, français, arabe (de droite à gauche) et anglais ; thème clair et sombre ; installable sur le téléphone.',
+    '# Réglages : carburants et prix, cuves, pompes et pistolets, tolérances d’écart, équipe et profils (gérant, responsable, pompiste).',
+    '# Correction d’un poste clôturé et annulation d’un poste ouvert par erreur (tracées).',
+    '§ Console de l’éditeur : stations clientes, licences, essais, prospects, connexions et accès support.'
+  ] }
+];
+
+function changelogView(mode) {
+  var out = [];
+  CHANGELOG.forEach(function (v) {
+    var pts = v.points.filter(function (p) {
+      if (/^§ /.test(p)) return mode === 'proprio';
+      if (/^# /.test(p)) return mode === 'proprio' || mode === 'staff';
+      return true;
+    }).map(function (p) { return p.replace(/^[§#] /, ''); });
+    if (pts.length) out.push({ v: v.v, date: v.date, titre: v.titre, points: pts });
+  });
+  return out;
+}
