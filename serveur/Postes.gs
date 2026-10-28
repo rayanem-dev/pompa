@@ -40,7 +40,7 @@ var Postes = (function () {
     if (!dispo.length) throw httpErr_('Aucun pistolet configuré : le gérant doit d\'abord créer les pompes et les pistolets');
     var choisis = Array.isArray(o.pistolets) && o.pistolets.length ? dispo.filter(function (n) { return o.pistolets.indexOf(n.id) >= 0; }) : dispo.filter(function (n) { return !prises[n.id]; });
     if (!choisis.length) throw httpErr_('Aucun pistolet libre : tous sont déjà pris par un autre poste');
-    choisis.forEach(function (n) { if (prises[n.id]) throw httpErr_('Le pistolet « ' + n.nom + ' » est déjà pris par le poste de ' + prises[n.id]); });
+    choisis.forEach(function (n) { if (prises[n.id]) throw httpErr_('Pistolet déjà pris par un autre poste : ' + n.nom + ' (' + prises[n.id] + ')'); });
     var debuts = o.debuts || {}; var trou = 0; var id = newId_('S'); var p = { id: id, num: numero(jour), jour: jour, agent_id: agent.id, agent_nom: agent.nom, ouvert_le: Dates.now(), ferme_le: '', statut: 'ouvert', litres: '0', comptoir: '0', attendu: '0', especes: '0', carte: '0', bons: '0', ecart: '0', trou: '0', note: '' };
     var rels = choisis.map(function (n) {
       var d = debuts[n.id] === undefined || debuts[n.id] === '' ? n.indexe : round2_(num_(debuts[n.id])); if (d < 0) throw httpErr_('Index de départ invalide : ' + n.nom);

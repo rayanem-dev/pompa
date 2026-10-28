@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('node:fs'); const path = require('node:path'); const vm = require('node:vm');
 const web = path.join(__dirname, '..', 'web');
-const fichiers = ['app.js', 'core.js', 'pages-ventes.js', 'pages-catalogue.js', 'pages-gestion.js'];
+const fichiers = ['app.js', 'core.js', 'pages-postes.js', 'pages-cuves.js', 'pages-stock.js', 'pages-gestion.js', 'aide.js'];
 const f = new Set();
 const re = /'((?:[^'\\\n]|\\.)*)'/g;
 fichiers.forEach((n) => {

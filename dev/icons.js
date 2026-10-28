@@ -10,7 +10,7 @@ const sortie = path.join(__dirname, '..', 'web', 'icons');
   const b = await chromium.launch(); const p = await b.newPage();
   async function rendre(nom, taille, marge) {
     await p.setViewportSize({ width: taille, height: taille });
-    await p.setContent(`<body style="margin:0;background:${marge ? '#3F7D1E' : 'transparent'}"><div style="width:${taille}px;height:${taille}px;display:grid;place-items:center">${svg.replace('<svg ', `<svg width="${Math.round(taille * (1 - marge * 2))}" height="${Math.round(taille * (1 - marge * 2))}" `)}</div>`);
+    await p.setContent(`<body style="margin:0;background:${marge ? '#1E5AA8' : 'transparent'}"><div style="width:${taille}px;height:${taille}px;display:grid;place-items:center">${svg.replace('<svg ', `<svg width="${Math.round(taille * (1 - marge * 2))}" height="${Math.round(taille * (1 - marge * 2))}" `)}</div>`);
     await p.screenshot({ path: path.join(sortie, nom), omitBackground: !marge });
   }
   await rendre('icon-192.png', 192, 0); await rendre('icon-512.png', 512, 0); await rendre('icon-maskable-512.png', 512, 0.12); await rendre('apple-touch-icon.png', 180, 0.04);

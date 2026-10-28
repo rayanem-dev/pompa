@@ -59,7 +59,7 @@ test('postes : ouverture, conflits de pistolets, clôture, écart de caisse', ()
   assert.strictEqual(op.releves.length, 2); assert.strictEqual(op.poste.statut, 'ouvert'); assert.match(op.poste.num, /^P\d{6}-001$/);
   fail(call(T.y, 'posteOuvrir', {}), /déjà un poste ouvert/);
   assert.ok(ok(call(T.s, 'pistoletsLibres')).filter((n) => n.pris_par === 'Yacine Pompiste').length === 2);
-  fail(call(T.s, 'posteOuvrir', { pistolets: a }), /déjà pris par le poste de Yacine/);
+  fail(call(T.s, 'posteOuvrir', { pistolets: a }), /déjà pris par un autre poste : .*Yacine/);
   const op2 = ok(call(T.s, 'posteOuvrir', {})); assert.strictEqual(op2.releves.length, 2, 'par défaut : les pistolets libres'); T.opS = op2;
   assert.strictEqual(ok(call(T.y, 'posteCourant')).poste.id, op.poste.id);
   fail(call(T.y, 'posteCloturer', { poste_id: op.poste.id, releves: [{ id: op.releves[0].id, fin: 100 }], especes: 0 }), /Index de fin manquant/);

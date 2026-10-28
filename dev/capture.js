@@ -8,7 +8,7 @@ const sortie = process.argv[2] || path.join(__dirname, 'data', 'captures'); cons
 require('node:fs').mkdirSync(sortie, { recursive: true });
 
 async function connexion(page, code, email, mdp) {
-  await page.goto(base + '/'); await page.evaluate((l) => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('boutika-lang', l); }, langue); await page.reload();
+  await page.goto(base + '/'); await page.evaluate((l) => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('pompa-lang', l); }, langue); await page.reload();
   await page.waitForSelector('form input[type=password]');
   const champs = await page.$$('form input'); // code, e-mail, mot de passe
   await champs[0].fill(code); await champs[1].fill(email); await champs[2].fill(mdp); await page.click('form button[type=submit]');
@@ -20,11 +20,11 @@ async function main() {
     const ctx = await b.newContext({ viewport: vp, locale: langue === 'ar' ? 'ar-DZ' : langue === 'en' ? 'en-GB' : 'fr-FR' }); const page = await ctx.newPage();
     page.on('pageerror', (e) => erreurs.push(nom + ' ' + e.message)); page.on('console', (m) => { if (m.type() === 'error') erreurs.push(nom + ' console: ' + m.text()); if (m.text().indexOf('I18N-MANQUE:') === 0) manquants.add(m.text().slice(12)); });
     await page.addInitScript(() => { window.__manque = true; });
-    await page.goto(base + '/'); await page.evaluate((l) => localStorage.setItem('boutika-lang', l), langue); await page.reload(); await page.waitForSelector('.hero'); await page.waitForTimeout(500);
+    await page.goto(base + '/'); await page.evaluate((l) => localStorage.setItem('pompa-lang', l), langue); await page.reload(); await page.waitForSelector('.hero'); await page.waitForTimeout(500);
     await page.screenshot({ path: path.join(sortie, `${nom}-01-accueil.png`), fullPage: true });
-    await connexion(page, 'KIOSQUE', 'gerant@kiosque.dz', 'demo1234');
-    const pages = [['/', '02-tableau'], ['/caisse', '03-caisse'], ['/livraisons', '04-livraisons'], ['/produits', '05-produits'], ['/stock', '06-stock'], ['/ventes', '07-ventes'], ['/clientele', '08-clients'], ['/achats', '09-achats'], ['/depenses', '10-depenses'], ['/rapports', '11-rapports'], ['/equipe', '12-equipe'], ['/reglages', '13-reglages'], ['/connexions', '14-connexions'], ['/apropos', '15-apropos'], ['/nouveautes', '16-nouveautes']];
-    for (const [p, n] of pages) { await page.evaluate((x) => { location.hash = '#' + x; }, p); await page.waitForTimeout(900); await page.screenshot({ path: path.join(sortie, `${nom}-${n}.png`), fullPage: p !== '/caisse' }); }
+    await connexion(page, 'ALAMAL', 'gerant@alamal.dz', 'demo1234');
+    const pages = [['/', '02-accueil'], ['/postes', '03-postes'], ['/cuves', '04-cuves'], ['/livraisons', '05-livraisons'], ['/stock', '06-stock'], ['/depenses', '07-depenses'], ['/rapports', '08-rapports'], ['/equipe', '09-equipe'], ['/connexions', '10-connexions'], ['/reglages', '11-reglages'], ['/aide', '12-aide'], ['/apropos', '13-apropos'], ['/nouveautes', '14-nouveautes']];
+    for (const [p, n] of pages) { await page.evaluate((x) => { location.hash = '#' + x; }, p); await page.waitForTimeout(900); await page.screenshot({ path: path.join(sortie, `${nom}-${n}.png`), fullPage: true }); }
     await ctx.close();
   }
   console.log(erreurs.length ? 'ERREURS :\n' + erreurs.join('\n') : 'Aucune erreur JavaScript.');

@@ -23,7 +23,7 @@ jobs:
       - name: Construire le site
         run: node dev/build.js
         env:
-          BOUTIKA_API: ${{ vars.BOUTIKA_API }}
+          POMPA_API: ${{ vars.POMPA_API }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/site

@@ -17,7 +17,7 @@ let html = lire(path.join(web, 'index.html'));
 html = html.replace(/<link rel="(?:manifest|apple-touch-icon|icon)"[^>]*>\n?/g, '');
 html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, f) => '<style>\n' + lire(path.join(web, f)) + '\n</style>');
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, f) => {
-  if (f === 'config.js') return '<script>window.BOUTIKA = { api: "" };</script>';
+  if (f === 'config.js') return '<script>window.POMPA = { api: "" };</script>';
   const code = lire(path.join(web, f)).replace(/'logo\.svg'/g, "'" + logo + "'");
   if (/<\/script/i.test(code)) throw new Error(f + ' contient </script>');
   return '<script>\n' + code + '\n</script>';
@@ -28,6 +28,6 @@ fs.writeFileSync(path.join(as, 'Index.html'), html);
 const site = path.join(dist, 'site');
 (function copier(a, b) { fs.mkdirSync(b, { recursive: true }); fs.readdirSync(a).forEach((f) => { const s = path.join(a, f); const d = path.join(b, f); if (fs.statSync(s).isDirectory()) copier(s, d); else fs.copyFileSync(s, d); }); })(web, site);
 const api = process.env.POMPA_API || '';
-fs.writeFileSync(path.join(site, 'config.js'), `// Généré par dev/build.js : adresse de l'API (déploiement Apps Script « /exec »).\nwindow.BOUTIKA = { api: ${JSON.stringify(api)} };\n`);
+fs.writeFileSync(path.join(site, 'config.js'), `// Généré par dev/build.js : adresse de l'API (déploiement Apps Script « /exec »).\nwindow.POMPA = { api: ${JSON.stringify(api)} };\n`);
 fs.writeFileSync(path.join(site, '.nojekyll'), '');
 console.log('dist/appsscript : ' + fs.readdirSync(as).length + ' fichiers · dist/site : API ' + (api || '(non définie : /api)'));

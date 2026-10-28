@@ -63,7 +63,7 @@ function seed(app, opts) {
     }
     // Aujourd'hui : un poste ouvert (en cours) et un produit sous le seuil.
     env.decalage = 0; const ag = agents[0]; const gt = ok(call(null, 'login', ag.email, DEMO.mot_de_passe_stations, s.code)).token;
-    ok(call(gt, 'posteOuvrir', {}));
+    const lib = ok(call(gt, 'pistoletsLibres')); ok(call(gt, 'posteOuvrir', { pistolets: lib.slice(0, Math.ceil(lib.length / 2)).map((n) => n.id) })); // la moitié des pistolets : un collègue peut ouvrir le sien
     const bas = prods[1]; const st = ok(call(g, 'produits')).find((p) => p.id === bas.id); if (st.stock > 3) ok(call(g, 'stockMouvement', { produit_id: bas.id, type: 'inventaire', qte: 3, note: 'Inventaire' }));
   });
   env.decalage = 0; env.mails.length = 0;
