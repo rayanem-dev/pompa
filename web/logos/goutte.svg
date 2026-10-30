@@ -1,7 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Pompa">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFC48A"/></linearGradient></defs>
-  <rect width="128" height="128" rx="28" fill="#1E5AA8"/>
-  <path d="M64 14C64 14 28 55 28 80a36 36 0 0 0 72 0C100 55 64 14 64 14Z" fill="url(#g)"/>
-  <rect x="42" y="68" width="44" height="24" rx="6" fill="#F58220"/>
-  <text x="64" y="86.5" font-size="17" font-weight="800" text-anchor="middle" fill="#fff" font-family="Inter,Arial,sans-serif">123</text>
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E5AA8"/><stop offset=".45" stop-color="#4DB3E6"/><stop offset=".75" stop-color="#F5A030"/><stop offset="1" stop-color="#F58220"/></linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ED4F5"/><stop offset=".5" stop-color="#2F86D6"/><stop offset=".78" stop-color="#2A6FC0"/><stop offset="1" stop-color="#F6A53A"/></linearGradient>
+    <linearGradient id="digits" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7FE8FF"/><stop offset=".6" stop-color="#9AF0FF"/><stop offset="1" stop-color="#FFB357"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16407E"/><stop offset="1" stop-color="#0B2350"/></linearGradient>
+    <filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#fff"/>
+  <g transform="translate(64 64) scale(.52) translate(-130 -124)">
+  <circle cx="130" cy="124" r="104" fill="#fff"/>
+  <circle cx="130" cy="124" r="104" fill="none" stroke="url(#ring)" stroke-width="13"/>
+  <circle cx="130" cy="124" r="92" fill="none" stroke="#1E5AA8" stroke-opacity=".18" stroke-width="2"/>
+  <path d="M130 30C130 30 70 96 70 146a60 60 0 0 0 120 0C190 96 130 30 130 30Z" fill="url(#drop)" stroke="#1E5AA8" stroke-width="3"/>
+  <path d="M96 128c0-18 12-36 26-54" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/>
+  <rect x="84" y="104" width="92" height="50" rx="11" fill="url(#screen)" stroke="#BFE4FA" stroke-width="3"/>
+  <text x="130" y="143" font-size="35" font-weight="800" text-anchor="middle" fill="url(#digits)" filter="url(#glow)" font-family="'DejaVu Sans Mono','Courier New',monospace" letter-spacing="2">123</text>
+  </g>
 </svg>

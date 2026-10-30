@@ -3,6 +3,7 @@
  * Public (page d'accueil, pompistes) : points sans marqueur ; gérant : sans « § » ; éditeur : tout (marqueurs retirés).
  */
 var CHANGELOG = [
+  { v: '1.0.1', date: '2026-10-30', titre: 'Nouveau logo', points: ['Nouveau logo « Goutte & Jauge » : goutte bleue et orange avec compteur lumineux, dans un anneau.'] },
   { v: '1.0.0', date: '2026-10-28', titre: 'Première version', points: [
     'Postes des pompistes : index de départ et de fin de chaque pistolet, argent remis (espèces, carte, bons) et écart de caisse calculé automatiquement.',
     'Cuves : stock théorique (reçu moins vendu), jaugeage réel et alerte en cas d’écart ou de niveau bas.',
