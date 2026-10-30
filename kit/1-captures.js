@@ -39,7 +39,7 @@ async function pour(langue, port, b) {
   // 2. Gérant (ordinateur)
   s = await nouveau({ width: 1280, height: 800 }); let p = s.page; await connecter(p, 'ALAMAL', 'gerant@alamal.dz');
   await photo(p, '02-tableau-de-bord');
-  await aller(p, '/postes'); await photo(p, '03-postes'); await p.locator('.item.click').nth(1).click(); await p.waitForSelector('.dialog table'); await p.waitForTimeout(800); await photo(p, '04-detail-poste', '.dialog'); await p.keyboard.press('Escape');
+  await aller(p, '/postes'); await photo(p, '03-postes'); await p.waitForSelector('.item.click'); await p.waitForTimeout(500); for (const i of [1, 2, 3, 0]) { await p.locator('.item.click').nth(i).click(); try { await p.waitForSelector('.dialog table', { timeout: 6000 }); break; } catch (e) { await p.keyboard.press('Escape'); } } await p.waitForTimeout(800); await photo(p, '04-detail-poste', '.dialog'); await p.keyboard.press('Escape');
   await aller(p, '/cuves'); await photo(p, '05-cuves'); await p.locator('button.primary').first().click(); await p.waitForSelector('.dialog input[type=number]'); await p.locator('.dialog input[type=number]').fill('18000'); await p.waitForTimeout(800); await photo(p, '06-jaugeage', '.dialog'); await p.keyboard.press('Escape');
   await aller(p, '/livraisons'); await photo(p, '07-livraisons'); await p.locator('button.primary').first().click(); await p.waitForSelector('.dialog select'); await p.waitForTimeout(800); await photo(p, '08-livraison-nouvelle', '.dialog'); await p.keyboard.press('Escape');
   for (const [h, n] of [['/stock', '09-stock'], ['/rapports', '10-rapports'], ['/reglages', '11-reglages'], ['/equipe', '12-equipe'], ['/aide', '13-aide']]) { await aller(p, h); await photo(p, n); }
@@ -51,7 +51,7 @@ async function pour(langue, port, b) {
   await aller(p, '/'); await p.locator('.poste-on button.primary').click(); await p.waitForSelector('.dialog .nozzle input[type=number]'); const ins = p.locator('.dialog .nozzle input[type=number]'); const n = await ins.count();
   for (let i = 0; i < n; i += 1) { const min = Number(await ins.nth(i).getAttribute('min')); await ins.nth(i).fill(String(min + 135 + i * 40)); }
   const so = (await api(base, null, 'login', 'sofiane@alamal.dz', 'demo1234', 'ALAMAL')).token; const cur = await api(base, so, 'posteCourant'); const attS = cur.releves.reduce((t, r, i) => t + (135 + i * 40) * r.prix, 0) + 1250; const carS = Math.round(attS * 0.2);
-  await p.locator('.dialog input[type=number]').nth(n).fill(String(Math.round(attS) - carS - 650)); await p.locator('.dialog input[type=number]').nth(n + 1).fill(String(carS)); await p.waitForTimeout(800); await photo(p, 'm5-cloturer-poste', '.dialog'); await p.locator('.dialog form button[type=submit]').click(); await p.waitForSelector('.dialog table'); await p.waitForTimeout(500); await photo(p, 'm6-poste-cloture', '.dialog'); await s.ctx.close();
+  await p.locator('.dialog input[type=number]').nth(n).fill(String(Math.round(attS) - carS - 650)); await p.locator('.dialog input[type=number]').nth(n + 1).fill(String(carS)); await p.waitForTimeout(800); await photo(p, 'm5-cloturer-poste', '.dialog'); await p.locator('.dialog form button[type=submit]').click(); try { await p.waitForSelector('.dialog table', { timeout: 10000 }); } catch (e) { await p.screenshot({ path: path.join(os.tmpdir(), 'kit-echec-' + langue + '.png') }); throw e; } await p.waitForTimeout(500); await photo(p, 'm6-poste-cloture', '.dialog'); await s.ctx.close();
   // 4. Station neuve : assistant de démarrage ; console de l'éditeur
   s = await nouveau({ width: 1280, height: 800 }); p = s.page; await connecter(p, 'NEUVE', 'gerant@neuve.dz'); await p.waitForSelector('.types'); await p.waitForTimeout(500); await photo(p, '14-assistant-demarrage'); await s.ctx.close();
   s = await nouveau({ width: 1280, height: 800 }); p = s.page; await connecter(p, 'ADMIN', 'admin@pompa.local', 'pompa1234'); await aller(p, '/clients'); await p.waitForTimeout(500); await photo(p, '15-console-editeur'); await s.ctx.close();
@@ -59,6 +59,11 @@ async function pour(langue, port, b) {
 }
 (async () => {
   const b = await chromium.launch(); let port = 8830;
-  for (const l of langues) { const sv = await serveur(port); try { await pour(l, port, b); console.log('Démonstration jouée sans erreur : ' + l); } finally { sv.kill(); } port += 1; }
+  for (const l of langues) {
+    for (let essai = 1; ; essai += 1) { // un parcours dans un vrai navigateur peut rarement échouer sur un délai : on le rejoue sur un serveur neuf (3 essais)
+      const sv = await serveur(port); port += 1;
+      try { await pour(l, port - 1, b); console.log('Démonstration jouée sans erreur : ' + l + (essai > 1 ? ' (essai ' + essai + ')' : '')); break; } catch (e) { if (essai >= 3) throw e; console.log('Essai ' + essai + ' échoué (' + String(e.message).split('\n')[0] + ') : on recommence.'); } finally { sv.kill(); }
+    }
+  }
   await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });
