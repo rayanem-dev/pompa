@@ -165,14 +165,14 @@ function render() {
 function setMe(me) { S.me = me; S.user = me.user; S.owner = !!me.owner; S.clientsFetched = false; }
 function boot() {
   var qs = new URLSearchParams(location.search); var saved = ''; try { saved = localStorage.getItem('pompa-code') || ''; } catch (e) { /* ignore */ }
-  var tk = null; try { tk = sessionStorage.getItem('tk') || localStorage.getItem('boutika-tk'); S.back = JSON.parse(sessionStorage.getItem('bk') || 'null'); } catch (e) { S.back = null; }
+  var tk = null; try { tk = sessionStorage.getItem('tk') || localStorage.getItem('pompa-tk'); S.back = JSON.parse(sessionStorage.getItem('bk') || 'null'); } catch (e) { S.back = null; }
   if (!S.token && tk) S.token = tk; if (!tk) S.token = null;
   try { S.clientsList = JSON.parse(sessionStorage.getItem('cl') || 'null') || undefined; } catch (e) { /* ignore */ }
   render();
   var code = (qs.get('c') || saved || '').toUpperCase();
   call('appInfo', code).catch(function () { return call('appInfo', ''); }).then(function (info) { S.info = info; montePied(); }).then(function () {
     if (!S.token) return null;
-    return call('me').then(setMe).catch(function () { S.token = null; S.user = null; try { sessionStorage.removeItem('tk'); localStorage.removeItem('boutika-tk'); } catch (e) { /* ignore */ } });
+    return call('me').then(setMe).catch(function () { S.token = null; S.user = null; try { sessionStorage.removeItem('tk'); localStorage.removeItem('pompa-tk'); } catch (e) { /* ignore */ } });
   }).then(function () { if (!S.token) { S.user = null; S.me = null; } render(); loadBadges(); }).catch(function (e) { document.getElementById('root').replaceChildren(h('div', { class: 'wrap', style: 'padding-top:40px' }, h('p', { class: 'msg err' }, tr(e.message)), h('button', { onclick: boot }, tr('Réessayer')))); });
 }
 window.addEventListener('hashchange', render);

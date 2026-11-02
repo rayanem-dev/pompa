@@ -6,7 +6,8 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.0.1', 'date' => '2026-10-30', 'titre' => 'Nouveau logo', 'points' => ['Nouveau logo « Goutte & Jauge » : goutte bleue et orange avec compteur lumineux, dans un anneau.']],
+$CHANGELOG = [['v' => '1.0.2', 'date' => '2026-11-02', 'titre' => 'Rester connecté', 'points' => ['« Rester connecté » fonctionne de nouveau après la fermeture du navigateur.']],
+ ['v' => '1.0.1', 'date' => '2026-10-30', 'titre' => 'Nouveau logo', 'points' => ['Nouveau logo « Goutte & Jauge » : goutte bleue et orange avec compteur lumineux, dans un anneau.']],
  ['v' => '1.0.0', 'date' => '2026-10-28', 'titre' => 'Première version', 'points' => [
     'Postes des pompistes : index de départ et de fin de chaque pistolet, argent remis (espèces, carte, bons) et écart de caisse calculé automatiquement.',
     'Cuves : stock théorique (reçu moins vendu), jaugeage réel et alerte en cas d’écart ou de niveau bas.',
