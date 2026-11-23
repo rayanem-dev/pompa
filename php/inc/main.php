@@ -6,7 +6,8 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.0.5', 'date' => '2026-11-23', 'titre' => 'Bouton Installer', 'points' => ['Le bouton « Installer » s’affiche de nouveau : l’annonce du navigateur n’est plus manquée quand la page se charge vite.']],
+$CHANGELOG = [['v' => '1.1.0', 'date' => '2026-11-23', 'titre' => 'Démonstration', 'points' => ['Démonstration en un clic : le bouton « Essayer la démo » (ou l’identifiant demo, mot de passe demo) ouvre une station fictive aux données de la semaine, refaite chaque jour.']],
+    ['v' => '1.0.5', 'date' => '2026-11-23', 'titre' => 'Bouton Installer', 'points' => ['Le bouton « Installer » s’affiche de nouveau : l’annonce du navigateur n’est plus manquée quand la page se charge vite.']],
     ['v' => '1.0.4', 'date' => '2026-11-23', 'titre' => 'Accueil et installation', 'points' => ['Le bouton « Installer » est aussi sur la page d’accueil, avant la connexion.', 'Page d’accueil réorganisée : accès directs sous le titre, connexion et essai gratuit côte à côte.']],
     ['v' => '1.0.3', 'date' => '2026-11-23', 'titre' => 'Lien JawlaDev', 'points' => ['Le lien « JawlaDev » du pied de page ouvre jawladev.com.']],
     ['v' => '1.0.2', 'date' => '2026-11-02', 'titre' => 'Rester connecté', 'points' => ['« Rester connecté » fonctionne de nouveau après la fermeture du navigateur.']],
@@ -42,7 +43,8 @@ function publicFns(): array {
             if (!$info['multi'] || $code) { Tenants::use_($code); $info['prestataire'] = Params::get()['prestataire_nom']; }
             Store::setTenant('', ''); return $info;
         },
-        'login' => fn($a) => Auth::login($a[0] ?? '', $a[1] ?? '', $a[2] ?? ''),
+        'login' => fn($a) => Demo::compte($a[0] ?? '', $a[1] ?? '') ? Demo::connecter($a[0]) : Auth::login($a[0] ?? '', $a[1] ?? '', $a[2] ?? ''),
+        'demo' => fn($a) => Demo::connecter($a[0] ?? 'demo'),
         'install' => function ($a) {
             $cle = (string)(Props::get('INSTALL_KEY') ?? ''); if ($cle === '') throw httpErr_('Définissez d\'abord la propriété de script INSTALL_KEY (Paramètres du projet Apps Script)');
             if (Setup::installed()) throw httpErr_('L\'application est déjà installée'); if ((string)($a[3] ?? '') !== $cle) throw httpErr_('Clé d\'installation incorrecte');

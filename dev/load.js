@@ -7,7 +7,7 @@ const { creerEnv } = require('./mock');
 
 const DOSSIER = path.join(__dirname, '..', 'serveur');
 // Ordre de chargement (Apps Script charge tous les fichiers dans un même espace global).
-const ORDRE = ['Config', 'Util', 'Store', 'Params', 'Agents', 'Mail', 'Auth', 'Tenants', 'Prospects', 'Station', 'Stock', 'Postes', 'Cuves', 'Livraisons', 'Setup', 'Depenses', 'Rapports', 'Changelog', 'Main'];
+const ORDRE = ['Config', 'Util', 'Store', 'Params', 'Agents', 'Mail', 'Auth', 'Tenants', 'Prospects', 'Station', 'Stock', 'Postes', 'Cuves', 'Livraisons', 'Setup', 'Depenses', 'Rapports', 'Demo', 'Changelog', 'Main'];
 
 function loadApp() {
   const env = creerEnv();

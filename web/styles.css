@@ -137,3 +137,4 @@ button.big { min-height: 52px; font-size: 1.05rem; padding: 12px 20px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-top: 16px; } .hero-actions .btn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 999px; font-weight: 700; }
 .duo { display: grid; gap: 18px; grid-template-columns: 1fr; align-items: start; scroll-margin-top: 12px; } .duo .auth { max-width: none; margin: 0; } .duo > * { scroll-margin-top: 12px; }
 @media (min-width: 860px) { .duo { grid-template-columns: 1fr 1fr; } .feat { grid-template-columns: repeat(3, 1fr); } }
+.demo-un-clic { display: inline-flex; flex-direction: column; align-items: stretch; gap: 6px; } .card .demo-un-clic { display: flex; margin-top: 8px; } .hero-actions .demo-un-clic button { border-radius: 999px; padding: 10px 18px; font-weight: 700; }

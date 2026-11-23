@@ -90,6 +90,7 @@ function Public(path) {
   var info = S.info;
   var acces = [h('a', { class: 'btn primary', href: '#connexion', onclick: function (ev) { ev.preventDefault(); versBloc('connexion'); } }, '👋 ' + tr('Se connecter'))];
   if (info.installe) acces.push(h('a', { class: 'btn orange', href: '#essai', onclick: function (ev) { ev.preventDefault(); versBloc('essai'); } }, '🎁 ' + tr('Demander un essai gratuit')));
+  if (info.installe) acces.push(BoutonDemo('btn'));
   if (S.installBtn) acces.push(S.installBtn);
   var hero = h('section', { class: 'hero' }, h('img', { class: 'logo', src: 'logo.svg', alt: 'Pompa' }), h('h1', null, h('b', null, 'Pompa')), h('p', { class: 'lead' }, tr('La gestion de votre station-service : postes, cuves, livraisons, stock et recettes de chaque pompiste.')),
     h('div', { class: 'hero-actions' }, acces));
@@ -102,6 +103,12 @@ function Public(path) {
     body.push(asyncBlock(function () { return call('entreprises').then(function (r) { return r.entreprises.length ? h('section', { class: 'card' }, h('h2', null, tr('Ils nous font confiance')), h('div', { class: 'bar' }, r.entreprises.map(function (e) { return h('span', { class: 'badge' }, e.nom); }))) : h('span'); }); }));
   }
   return h('div', { class: 'landing' }, hero, h('div', { class: 'wrap' }, body));
+}
+// Démonstration en un clic (comptes demo / demo) : station fictive refaite chaque jour ; la première ouverture du jour peut prendre quelques secondes.
+function BoutonDemo(cls) {
+  var box = msgBox(); var b = h('button', { class: cls, type: 'button', title: tr('Identifiant demo, mot de passe demo : données fictives') }, '▶ ' + tr('Essayer la démo'));
+  b.onclick = function () { act(b, box, function () { return call('demo', 'demo'); }).then(function (r) { if (r) { saveSession(r.token); S.back = null; boot(); } }); };
+  return h('span', { class: 'demo-un-clic' }, b, box);
 }
 function versBloc(id) { var el = document.getElementById(id); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); var i = el.querySelector('input,select,textarea'); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, 400); } }
 function InstallCard() {
@@ -125,7 +132,7 @@ function LoginCard() {
       if (!r) return; try { if (multi) localStorage.setItem('pompa-code', code.value.toUpperCase()); } catch (er) { /* ignore */ }
       saveSession(r.token); S.back = null; boot();
     });
-  } }, h('h2', null, '👋 ' + tr('Connexion')), multi ? field('Code entreprise', code) : null, nom, field('E-mail', mail), field('Mot de passe', pw), box, btn,
+  } }, h('h2', null, '👋 ' + tr('Connexion')), multi ? field('Code entreprise', code) : null, nom, field('E-mail', mail), field('Mot de passe', pw), box, btn, BoutonDemo('big'),
     multi ? h('p', { class: 'muted', style: 'margin-top:10px;font-size:.82rem' }, tr('Éditeur : code ADMIN.')) : null);
 }
 function EssaiCard() {

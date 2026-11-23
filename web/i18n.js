@@ -430,6 +430,7 @@
     ['Interface multilingue, de droite à gauche en arabe, thème clair ou sombre, installable sur téléphone.', 'Multilingual interface, right to left in Arabic, light or dark theme, installable on a phone.', 'واجهة متعددة اللغات، من اليمين إلى اليسار بالعربية، مظهر فاتح أو داكن، قابلة للتثبيت على الهاتف.'],
     ['La gestion de votre station-service : postes, cuves, livraisons, stock et recettes de chaque pompiste.', 'Managing your service station: shifts, tanks, deliveries, stock and each attendant’s takings.', 'تسيير محطتك للوقود : المناوبات والخزانات والتوريدات والمخزون وإيرادات كل عامل.'],
     ['Parlez-nous de votre station (facultatif)', 'Tell us about your station (optional)', 'حدّثنا عن محطتك (اختياري)'],
+    ['Essayer la démo', 'Try the demo', 'جرّب العرض التجريبي'], ['Identifiant demo, mot de passe demo : données fictives', 'Username demo, password demo: sample data', 'المعرّف demo وكلمة المرور demo: بيانات وهمية'], ['La démonstration se prépare : réessayez dans une minute', 'The demo is being prepared: try again in a minute', 'العرض التجريبي قيد التحضير: أعد المحاولة بعد دقيقة'], ['La démonstration n\'est pas disponible', 'The demo is not available', 'العرض التجريبي غير متاح'],
     ['Décrivez votre station : nous préparons votre espace de démonstration.', 'Describe your station: we prepare your demo space.', 'صف لنا محطتك : نحضّر لك فضاء تجريبيًا.'],
     ['Comment pouvons-nous vous aider ?', 'How can we help you?', 'كيف يمكننا مساعدتك ؟'],
     ['Rechercher dans l’aide…', 'Search the help…', 'ابحث في المساعدة…'],

@@ -50,7 +50,8 @@ var PUBLIC_ = {
     if (!info.multi || code) { Tenants.use(code); info.prestataire = Params.get().prestataire_nom; }
     Store.setTenant('', ''); return info;
   },
-  login: function (a) { return Auth.login(a[0], a[1], a[2]); },
+  login: function (a) { return Demo.compte(a[0], a[1]) ? Demo.connecter(a[0]) : Auth.login(a[0], a[1], a[2]); },
+  demo: function (a) { return Demo.connecter(a[0] || 'demo'); },
   install: function (a) {
     var cle = String(PropertiesService.getScriptProperties().getProperty('INSTALL_KEY') || '');
     if (!cle) throw httpErr_('Définissez d\'abord la propriété de script INSTALL_KEY (Paramètres du projet Apps Script)');
