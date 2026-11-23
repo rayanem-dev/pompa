@@ -1,7 +1,7 @@
 // Textes commerciaux de Pompa en français, anglais et arabe : source unique du manuel, de la présentation, des e-mails et des flyers (kit/2 à 5).
 'use strict';
 const SIGNATURE = { nom: 'Rayane Redha Madani', court: 'Rayane M.', tel: '0670779792', email: 'rayanem@gmail.com' };
-const URL = process.env.POMPA_URL || 'https://rayanem-dev.github.io/pompa/';
+const URL = process.env.POMPA_URL || 'https://pompa.jawladev.com/';
 const T = {
   fr: {
     dir: 'ltr', nom: 'Pompa', langue: 'Français',
