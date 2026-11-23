@@ -1,14 +1,14 @@
 /** Installation, structure des onglets et modèles de station (petite, standard, grande). */
 var Setup = (function () {
   // Prix indicatifs (dinar algérien) : à adapter dans Réglages. Cuve : [nom, carburant, capacité] ; pistolet : [pompe (0-based), carburant, cuve (0-based)].
-  var PRIX = { 'Gasoil': 29.01, 'Essence super': 45.62, 'Essence sans plomb': 45.17 };
-  var COULEURS = { 'Gasoil': '#1E5AA8', 'Essence super': '#F58220', 'Essence sans plomb': '#2E9E5B' };
+  var PRIX = { 'Gasoil': 29.01, 'GPL': 9, 'Essence sans plomb': 45.17 };
+  var COULEURS = { 'Gasoil': '#1E5AA8', 'GPL': '#F58220', 'Essence sans plomb': '#2E9E5B' };
   var MODELES = {
     petite: { nom: 'Petite station', emoji: '⛽', carburants: ['Gasoil', 'Essence sans plomb'], cuves: [['Cuve 1', 'Gasoil', 20000], ['Cuve 2', 'Essence sans plomb', 20000]], pompes: 1, pistolets: [[0, 'Gasoil', 0], [0, 'Essence sans plomb', 1]] },
-    standard: { nom: 'Station standard', emoji: '⛽', carburants: ['Gasoil', 'Essence super', 'Essence sans plomb'], cuves: [['Cuve 1', 'Gasoil', 30000], ['Cuve 2', 'Essence super', 20000], ['Cuve 3', 'Essence sans plomb', 20000]],
-      pompes: 2, pistolets: [[0, 'Gasoil', 0], [0, 'Essence super', 1], [1, 'Gasoil', 0], [1, 'Essence sans plomb', 2]] },
-    grande: { nom: 'Grande station', emoji: '⛽', carburants: ['Gasoil', 'Essence super', 'Essence sans plomb'], cuves: [['Cuve 1', 'Gasoil', 30000], ['Cuve 2', 'Gasoil', 30000], ['Cuve 3', 'Essence super', 20000], ['Cuve 4', 'Essence sans plomb', 20000], ['Cuve 5', 'Essence sans plomb', 20000]],
-      pompes: 4, pistolets: [[0, 'Gasoil', 0], [0, 'Essence super', 2], [1, 'Gasoil', 1], [1, 'Essence sans plomb', 3], [2, 'Gasoil', 0], [2, 'Essence sans plomb', 4], [3, 'Gasoil', 1], [3, 'Essence super', 2]] }
+    standard: { nom: 'Station standard', emoji: '⛽', carburants: ['Gasoil', 'GPL', 'Essence sans plomb'], cuves: [['Cuve 1', 'Gasoil', 30000], ['Cuve 2', 'GPL', 20000], ['Cuve 3', 'Essence sans plomb', 20000]],
+      pompes: 2, pistolets: [[0, 'Gasoil', 0], [0, 'GPL', 1], [1, 'Gasoil', 0], [1, 'Essence sans plomb', 2]] },
+    grande: { nom: 'Grande station', emoji: '⛽', carburants: ['Gasoil', 'GPL', 'Essence sans plomb'], cuves: [['Cuve 1', 'Gasoil', 30000], ['Cuve 2', 'Gasoil', 30000], ['Cuve 3', 'GPL', 20000], ['Cuve 4', 'Essence sans plomb', 20000], ['Cuve 5', 'Essence sans plomb', 20000]],
+      pompes: 4, pistolets: [[0, 'Gasoil', 0], [0, 'GPL', 2], [1, 'Gasoil', 1], [1, 'Essence sans plomb', 3], [2, 'Gasoil', 0], [2, 'Essence sans plomb', 4], [3, 'Gasoil', 1], [3, 'GPL', 2]] }
   };
   // Produits d'exemple : [nom, catégorie, unité, achat, vente, stock]
   var EXEMPLES = [['Huile moteur 5W30 (1 L)', 'huile', 'pce', 900, 1250, 24], ['Huile moteur 15W40 (5 L)', 'huile', 'pce', 3200, 4200, 8], ['Huile de boîte (1 L)', 'huile', 'pce', 800, 1100, 10], ['Filtre à huile', 'filtre', 'pce', 350, 600, 15], ['Filtre à air', 'filtre', 'pce', 500, 850, 10],

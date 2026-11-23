@@ -44,7 +44,7 @@ test('création d\'une station cliente : espace vierge, annuaire, séparation de
   ok(call(T.alpha, 'modeleAppliquer', 'grande', true)); ok(call(T.beta, 'modeleAppliquer', 'petite', false));
   const ca = ok(call(T.alpha, 'configuration')); const cb = ok(call(T.beta, 'configuration'));
   assert.strictEqual(ca.pistolets.length, 8); assert.strictEqual(cb.pistolets.length, 2);
-  assert.ok(ca.carburants.some((c) => c.nom === 'Essence super') && !cb.carburants.some((c) => c.nom === 'Essence super'));
+  assert.ok(ca.carburants.some((c) => c.nom === 'GPL') && !cb.carburants.some((c) => c.nom === 'GPL'));
   assert.strictEqual(ok(call(T.alpha, 'produits')).length, 10); assert.strictEqual(ok(call(T.beta, 'produits')).length, 0);
   // un même e-mail peut exister dans deux stations
   ok(call(T.alpha, 'agentCreate', { nom: 'Vendeur A', email: 'v@commun.dz', password: 'vendeurpw1', role: 'agent' }));

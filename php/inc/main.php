@@ -6,7 +6,8 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.1.0', 'date' => '2026-11-23', 'titre' => 'Démonstration', 'points' => ['Démonstration en un clic : le bouton « Essayer la démo » (ou l’identifiant demo, mot de passe demo) ouvre une station fictive aux données de la semaine, refaite chaque jour.']],
+$CHANGELOG = [['v' => '1.1.1', 'date' => '2026-11-23', 'titre' => 'GPL', 'points' => ['Le carburant « Essence super » est remplacé par le GPL (gaz de pétrole liquéfié) dans les modèles de station ; gasoil et essence sans plomb restent.']],
+    ['v' => '1.1.0', 'date' => '2026-11-23', 'titre' => 'Démonstration', 'points' => ['Démonstration en un clic : le bouton « Essayer la démo » (ou l’identifiant demo, mot de passe demo) ouvre une station fictive aux données de la semaine, refaite chaque jour.']],
     ['v' => '1.0.5', 'date' => '2026-11-23', 'titre' => 'Bouton Installer', 'points' => ['Le bouton « Installer » s’affiche de nouveau : l’annonce du navigateur n’est plus manquée quand la page se charge vite.']],
     ['v' => '1.0.4', 'date' => '2026-11-23', 'titre' => 'Accueil et installation', 'points' => ['Le bouton « Installer » est aussi sur la page d’accueil, avant la connexion.', 'Page d’accueil réorganisée : accès directs sous le titre, connexion et essai gratuit côte à côte.']],
     ['v' => '1.0.3', 'date' => '2026-11-23', 'titre' => 'Lien JawlaDev', 'points' => ['Le lien « JawlaDev » du pied de page ouvre jawladev.com.']],

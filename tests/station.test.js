@@ -41,7 +41,7 @@ test('livraisons de carburant : validations, écart facturé / reçu, stock thé
   fail(call(T.g, 'livraisonCreer', { cuve_id: 'inconnue', bl: 'BL1', facture: 1000 }), /Cuve introuvable/);
   const l = ok(call(T.g, 'livraisonCreer', { cuve_id: c1.id, bl: 'BL-100', fournisseur_id: fo.id, facture: 20000, recu: 19950, cout: 22.5, paye: 100000 }));
   assert.strictEqual(l.ecart, -50); assert.strictEqual(l.total, 450000); assert.strictEqual(l.reste, 350000);
-  ok(call(T.c, 'livraisonCreer', { cuve_id: c2.id, bl: 'BL-101', fournisseur_id: fo.id, facture: 15000, cout: 36 }));
+  ok(call(T.c, 'livraisonCreer', { cuve_id: c2.id, bl: 'BL-101', fournisseur_id: fo.id, facture: 15000, cout: 7 }));
   ok(call(T.g, 'livraisonCreer', { cuve_id: cuve('Cuve 3').id, bl: 'BL-102', facture: 15000, fournisseur_nom: 'Autre', cout: 35, paye: 0 }));
   assert.strictEqual(cuve('Cuve 1').theorique, 19950); assert.strictEqual(cuve('Cuve 2').theorique, 15000);
   assert.strictEqual(cuve('Cuve 1').niveau, 66.5);
@@ -66,8 +66,8 @@ test('postes : ouverture, conflits de pistolets, clôture, écart de caisse', ()
   fail(call(T.y, 'posteCloturer', { poste_id: op.poste.id, releves: fins(op, -5), especes: 0 }), /inférieur/);
   fail(call(T.s, 'posteCloturer', { poste_id: op.poste.id, releves: fins(op, 100), especes: 0 }), /pas votre poste/);
   fail(call(T.y, 'posteCloturer', { poste_id: op.poste.id, releves: fins(op, 100), especes: -1 }), /Montant invalide/);
-  // 100 L par pistolet : prix gasoil 29,01 et super 45,62
-  const attendu = Math.round((100 * 29.01 + 100 * 45.62) * 100) / 100;
+  // 100 L par pistolet : prix gasoil 29,01 et GPL 9
+  const attendu = Math.round((100 * 29.01 + 100 * 9) * 100) / 100;
   const r = ok(call(T.y, 'posteCloturer', { poste_id: op.poste.id, releves: fins(op, 100), especes: 6000, carte: 1000, bons: 500, note: 'RAS' }));
   assert.strictEqual(r.poste.statut, 'clos'); assert.strictEqual(r.poste.litres, 200); assert.strictEqual(r.poste.attendu, attendu); assert.strictEqual(r.poste.ecart, Math.round((7500 - attendu) * 100) / 100);
   fail(call(T.y, 'posteCloturer', { poste_id: op.poste.id, releves: fins(op, 100), especes: 0 }), /déjà clôturé/);
@@ -89,7 +89,7 @@ test('ventes au comptoir rattachées au poste : recette attendue et stock', () =
   assert.strictEqual(ok(call(T.y, 'stockMouvement', { produit_id: huile.id, type: 'vente', qte: 1, pu: 1 })).stock, 20, 'un pompiste ne peut pas changer le prix');
   assert.strictEqual(ok(call(T.y, 'mouvements', {}))[0].pu, 1250);
   const r = ok(call(T.y, 'posteCloturer', { poste_id: op.poste.id, releves: fins(op, 10), especes: 0 }));
-  const carb = 10 * 29.01 + 10 * 45.62; assert.strictEqual(r.poste.comptoir, 3 * 1250); assert.strictEqual(r.poste.attendu, Math.round((carb + 3750) * 100) / 100);
+  const carb = 10 * 29.01 + 10 * 9; assert.strictEqual(r.poste.comptoir, 3 * 1250); assert.strictEqual(r.poste.attendu, Math.round((carb + 3750) * 100) / 100);
   T.opY2 = op; T.huile = huile;
 });
 
@@ -123,7 +123,7 @@ test('correction d\'un poste clôturé (gérant ou responsable) et droits de con
   const rel = ok(call(T.c, 'poste', T.opY.poste.id)).releves;
   const c = ok(call(T.c, 'posteCorriger', T.opY.poste.id, { releves: rel.map((r) => ({ id: r.id, fin: r.debut + 120 })), especes: 8000, note: 'faute de frappe' }));
   assert.strictEqual(c.poste.litres, 240); assert.match(c.poste.note, /Corrigé par Nadia Responsable : faute de frappe/);
-  assert.strictEqual(c.poste.attendu, Math.round((120 * 29.01 + 120 * 45.62) * 100) / 100); assert.strictEqual(c.poste.especes, 8000);
+  assert.strictEqual(c.poste.attendu, Math.round((120 * 29.01 + 120 * 9) * 100) / 100); assert.strictEqual(c.poste.especes, 8000);
   assert.strictEqual(cuve('Cuve 1').theorique, 19950 - 120 - 10, 'la cuve suit la correction');
   fail(call(T.c, 'posteCorriger', T.opS.poste.id, {}), /Seul un poste clôturé/);
   fail(call(T.s, 'poste', T.opY.poste.id), /refusé/); assert.ok(ok(call(T.y, 'postes', {})).every((p) => p.agent_nom === 'Yacine Pompiste'));
@@ -165,14 +165,14 @@ test('dépenses', () => {
 
 test('configuration : carburants, cuves, pompes, pistolets (archivage des éléments utilisés)', () => {
   fail(call(T.g, 'carburantSave', { nom: 'Gasoil', prix: 30 }), /existe déjà/); fail(call(T.g, 'carburantSave', { nom: 'GPL', prix: 0 }), /Prix invalide/);
-  const gpl = ok(call(T.g, 'carburantSave', { nom: 'GPL', prix: 9, couleur: '#123456' })); assert.strictEqual(gpl.couleur, '#123456');
+  const gpl = ok(call(T.g, 'carburantSave', { nom: 'GNC', prix: 9, couleur: '#123456' })); assert.strictEqual(gpl.couleur, '#123456');
   const gasoil = cfg().carburants.find((c) => c.nom === 'Gasoil'); assert.strictEqual(ok(call(T.g, 'carburantSave', { id: gasoil.id, nom: 'Gasoil', prix: 31.5 })).prix, 31.5);
   assert.strictEqual(ok(call(T.g, 'carburantDelete', gpl.id)).supprime, gpl.id); assert.strictEqual(ok(call(T.g, 'carburantDelete', gasoil.id)).archive, gasoil.id);
   ok(call(T.g, 'carburantSave', { id: gasoil.id, nom: 'Gasoil', prix: 29.01, actif: true }));
   fail(call(T.g, 'cuveSave', { nom: 'C', carburant_id: gasoil.id, capacite: 100, initial: 500 }), /Volume initial invalide/);
   const nc = ok(call(T.g, 'cuveSave', { nom: 'Cuve 9', carburant_id: gasoil.id, capacite: 10000, initial: 1000, seuil: 500 })); assert.strictEqual(cuve('Cuve 9').theorique, 1000);
   const pp = ok(call(T.g, 'pompeSave', { nom: 'Pompe 9' }));
-  fail(call(T.g, 'pistoletSave', { nom: 'X', pompe_id: pp.id, cuve_id: nc.id, carburant_id: cfg().carburants.find((c) => c.nom === 'Essence super').id }), /ne contient pas ce carburant/);
+  fail(call(T.g, 'pistoletSave', { nom: 'X', pompe_id: pp.id, cuve_id: nc.id, carburant_id: cfg().carburants.find((c) => c.nom === 'GPL').id }), /ne contient pas ce carburant/);
   const pi = ok(call(T.g, 'pistoletSave', { nom: 'Gasoil 9', pompe_id: pp.id, cuve_id: nc.id, indexe: 500 })); assert.strictEqual(pi.indexe, 500);
   assert.strictEqual(ok(call(T.g, 'pistoletDelete', pi.id)).supprime, pi.id); assert.strictEqual(ok(call(T.g, 'pompeDelete', pp.id)).supprime, pp.id); assert.strictEqual(ok(call(T.g, 'cuveDelete', nc.id)).supprime, nc.id);
   const usedC = cuve('Cuve 1'); assert.strictEqual(ok(call(T.g, 'cuveDelete', usedC.id)).archive, usedC.id); assert.ok(!ok(call(T.g, 'cuves')).some((c) => c.id === usedC.id), 'une cuve archivée disparaît de la liste');
