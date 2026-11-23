@@ -27,7 +27,7 @@ button:hover, .btn:hover { border-color: var(--accent); }
 button:active { transform: scale(.97); }
 button:disabled { opacity: .5; cursor: not-allowed; }
 button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-button.orange { background: var(--orange); border-color: var(--orange); color: var(--on-orange); }
+button.orange, .btn.orange { background: var(--orange); border-color: var(--orange); color: var(--on-orange); }
 button.danger { color: var(--danger); border-color: var(--danger); background: transparent; }
 button.danger.solid { background: var(--danger); color: #fff; }
 button.ghost { background: transparent; border-color: transparent; }
@@ -132,3 +132,8 @@ button.big { min-height: 52px; font-size: 1.05rem; padding: 12px 20px; }
 .card, .kpi { min-width: 0; } #page > * { min-width: 0; max-width: 100%; }
 .item.nozzle input[type=number] { width: 104px; flex: 0 0 104px; } .item.nozzle .main { flex: 1 1 0; min-width: 0; } .item.nozzle .main small { white-space: normal; }
 .list > *, .dialog form > *, .dialog .list > * { min-width: 0; }
+
+/* Accueil : boutons d'accès sous le titre, connexion et essai côte à côte, fonctions sur trois colonnes */
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-top: 16px; } .hero-actions .btn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 999px; font-weight: 700; }
+.duo { display: grid; gap: 18px; grid-template-columns: 1fr; align-items: start; scroll-margin-top: 12px; } .duo .auth { max-width: none; margin: 0; } .duo > * { scroll-margin-top: 12px; }
+@media (min-width: 860px) { .duo { grid-template-columns: 1fr 1fr; } .feat { grid-template-columns: repeat(3, 1fr); } }

@@ -88,18 +88,22 @@ var FONCTIONS = [['⏱️', 'Postes des pompistes', 'Index de départ et de fin 
 function Public(path) {
   if (PAGES_PUBLIQUES[path]) return h('div', { class: 'landing' }, h('div', { class: 'wrap', style: 'padding-top:20px' }, h('button', { class: 'sm', onclick: function () { go('/'); } }, '← ' + tr('Retour')), PAGES_PUBLIQUES[path]()));
   var info = S.info;
+  var acces = [h('a', { class: 'btn primary', href: '#connexion', onclick: function (ev) { ev.preventDefault(); versBloc('connexion'); } }, '👋 ' + tr('Se connecter'))];
+  if (info.installe) acces.push(h('a', { class: 'btn orange', href: '#essai', onclick: function (ev) { ev.preventDefault(); versBloc('essai'); } }, '🎁 ' + tr('Demander un essai gratuit')));
+  if (S.installBtn) acces.push(S.installBtn);
   var hero = h('section', { class: 'hero' }, h('img', { class: 'logo', src: 'logo.svg', alt: 'Pompa' }), h('h1', null, h('b', null, 'Pompa')), h('p', { class: 'lead' }, tr('La gestion de votre station-service : postes, cuves, livraisons, stock et recettes de chaque pompiste.')),
-    h('div', { class: 'pill-row', style: 'justify-content:center;margin-top:12px;flex-wrap:wrap' }, MODELES_PUB.map(function (m) { return h('span', { class: 'badge', style: 'font-size:.9rem;padding:5px 14px' }, m[0] + ' ' + tr(m[1])); })));
+    h('div', { class: 'hero-actions' }, acces));
   var body = [];
-  body.push(!info.installe ? InstallCard() : h('div', { class: 'auth' }, LoginCard()));
-  if (info.installe) {
-    body.push(h('div', { class: 'types' }, MODELES_PUB.map(function (m) { return h('div', { class: 'card type' }, h('div', { class: 'e' }, m[0]), h('h3', null, tr(m[1])), h('p', { class: 'muted' }, tr(m[2]))); })));
+  if (!info.installe) body.push(InstallCard());
+  else {
+    body.push(h('div', { class: 'duo' }, h('div', { class: 'auth', id: 'connexion' }, LoginCard()), EssaiCard()));
     body.push(h('div', { class: 'feat' }, FONCTIONS.map(function (f) { return h('div', { class: 'card' }, h('div', { class: 'e' }, f[0]), h('h3', null, tr(f[1])), h('p', { class: 'muted' }, tr(f[2]))); })));
+    body.push(h('div', { class: 'types' }, MODELES_PUB.map(function (m) { return h('div', { class: 'card type' }, h('div', { class: 'e' }, m[0]), h('h3', null, tr(m[1])), h('p', { class: 'muted' }, tr(m[2]))); })));
     body.push(asyncBlock(function () { return call('entreprises').then(function (r) { return r.entreprises.length ? h('section', { class: 'card' }, h('h2', null, tr('Ils nous font confiance')), h('div', { class: 'bar' }, r.entreprises.map(function (e) { return h('span', { class: 'badge' }, e.nom); }))) : h('span'); }); }));
-    body.push(EssaiCard());
   }
   return h('div', { class: 'landing' }, hero, h('div', { class: 'wrap' }, body));
 }
+function versBloc(id) { var el = document.getElementById(id); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); var i = el.querySelector('input,select,textarea'); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, 400); } }
 function InstallCard() {
   var f = { email: '', password: '', nom: '', cle: '' }; var box = msgBox(); var btn = h('button', { class: 'primary big', type: 'submit' }, tr('Installer'));
   var bind = function (k, type) { var el = h('input', { type: type || 'text', autocomplete: type === 'password' ? 'new-password' : 'off' }); el.oninput = function () { f[k] = el.value; }; return el; };
@@ -131,7 +135,7 @@ function EssaiCard() {
   var sel = h('select', null, h('option', { value: '' }, '—'), MODELES_PUB.map(function (m) { return h('option', { value: tr(m[1]) }, m[0] + ' ' + tr(m[1])); })); sel.onchange = function () { type = sel.value; };
   var msg = h('textarea', { placeholder: tr('Parlez-nous de votre station (facultatif)') }); msg.oninput = function () { f.message = msg.value; };
   var trap = h('input', { name: 'site', tabindex: '-1', autocomplete: 'off', style: 'position:absolute;left:-9999px', 'aria-hidden': 'true' }); trap.oninput = function () { f.site = trap.value; };
-  return h('form', { class: 'card auth', onsubmit: function (e) {
+  return h('form', { class: 'card auth', id: 'essai', onsubmit: function (e) {
     e.preventDefault(); var o = Object.assign({}, f, { message: (type ? '[' + type + '] ' : '') + f.message });
     act(btn, box, function () { return call('prospect', o); }).then(function (r) { if (r) { box.show('✓ ' + tr('Merci ! Nous vous recontactons très vite.'), true); e.target.reset(); } });
   } }, h('h2', null, '🎁 ' + tr('Essai gratuit')), h('p', { class: 'muted' }, tr('Décrivez votre station : nous préparons votre espace de démonstration.')),
