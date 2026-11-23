@@ -9,7 +9,7 @@ return [
     // Équivalent des « propriétés de script » d'Apps Script.
     'props' => [
         'INSTALL_KEY' => 'REMPLACEZ-MOI',     // secret demandé au premier lancement du site (création du compte éditeur)
-        'APP_SHELL_URL' => 'https://exemple.dz/pompa/', // adresse publique du site, avec le « / » final
+        'APP_SHELL_URL' => 'https://pompa.jawladev.com/', // adresse publique du site, avec le « / » final
         // 'OWNER_EMAILS' => 'vous@exemple.dz', // facultatif : e-mails autorisés pour la console de l'éditeur
     ],
     'debug' => false,                     // true : affiche le détail des erreurs internes (jamais en production)

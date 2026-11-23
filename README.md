@@ -47,6 +47,8 @@ Après chaque modification du serveur : *Déployer → Gérer les déploiements 
 1. Créez une **base MySQL vide** chez votre hébergeur (PHP 8.1+ avec `pdo_mysql`).
 2. Téléversez le contenu de `dist/php/` dans le dossier du site, ouvrez `https://votre-site/install.php` : saisissez les accès MySQL. L'installateur crée les tables, écrit `config.php` et affiche la **clé d'installation**. (Sans installateur : importez `schema.sql`, copiez `config.sample.php` en `config.php` et renseignez-le.)
 3. **Supprimez `install.php`** du serveur.
+
+**Envoi automatique (FTPS)** : `.github/workflows/deploy-php.yml` construit `dist/php` et l'envoie par FTP (secrets `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `FTP_PUBLIC_DIR` ; variable `POMPA_PHP_AUTO=1` pour l'envoi à chaque mise à jour). Il ne touche jamais `config.php`. Première fois : lancer le workflow à la main avec « avec_install » coché, ouvrir `install.php`, puis le supprimer. Hébergement JawlaDev : `https://pompa.jawladev.com`, même base MySQL que les autres applications, préfixe de tables `pompa_`.
 4. Ouvrez le site : écran **Première installation** (e-mail, mot de passe, clé). Le reste est identique à la version Google : *Stations → Nouveau client*, essais, licences, support.
 
 Une station = les lignes de la base dont la colonne `station` porte son code ; `config.php` et `inc/` sont protégés par `.htaccess` (Apache ; sous Nginx, interdisez l'accès à ces chemins). Prévoyez une sauvegarde MySQL régulière.

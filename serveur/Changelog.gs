@@ -3,6 +3,7 @@
  * Public (page d'accueil, pompistes) : points sans marqueur ; gérant : sans « § » ; éditeur : tout (marqueurs retirés).
  */
 var CHANGELOG = [
+  { v: '1.0.3', date: '2026-11-23', titre: 'Lien JawlaDev', points: ['Le lien « JawlaDev » du pied de page ouvre jawladev.com.'] },
   { v: '1.0.2', date: '2026-11-02', titre: 'Rester connecté', points: ['« Rester connecté » fonctionne de nouveau après la fermeture du navigateur.'] },
   { v: '1.0.1', date: '2026-10-30', titre: 'Nouveau logo', points: ['Nouveau logo « Goutte & Jauge » : goutte bleue et orange avec compteur lumineux, dans un anneau.'] },
   { v: '1.0.0', date: '2026-10-28', titre: 'Première version', points: [

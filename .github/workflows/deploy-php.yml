@@ -1,0 +1,99 @@
+# Envoi de la version PHP / MySQL de Pompa sur l'hébergement (pompa.jawladev.com), par FTPS.
+#
+# Lancement : à la main (Actions → « Déployer Pompa (PHP / FTP) » → Run workflow).
+# Envoi automatique à chaque mise à jour de la version PHP ou du site : créer la VARIABLE du dépôt POMPA_PHP_AUTO = 1.
+#
+# SECRETS du dépôt (Settings → Secrets and variables → Actions) — jamais dans la conversation :
+#   FTP_HOST          serveur FTP, ex. ftp.jawladev.com (sans ftp://, sans dossier)
+#   FTP_USER          identifiant FTP
+#   FTP_PASSWORD      mot de passe FTP
+#   FTP_PUBLIC_DIR    dossier du site vu depuis le FTP, ex. /pompa (le dossier que l'hébergeur associe au sous-domaine, ici /www/pompa)
+# VARIABLE facultative : FTP_SECURE = 0 si le serveur refuse le FTP chiffré (déconseillé).
+#
+# Pompa tient dans un seul dossier (site + api.php + inc/). L'envoi ne touche JAMAIS config.php ; rien n'est supprimé sur le serveur.
+# install.php n'est envoyé que sur demande (première installation) : il crée config.php et les tables, puis il faut le supprimer.
+name: Déployer Pompa (PHP / FTP)
+
+on:
+  workflow_dispatch:
+    inputs:
+      avec_install:
+        description: "Première installation : envoyer aussi install.php (à supprimer ensuite)"
+        type: boolean
+        default: false
+  push:
+    branches: [main, claude/gifted-mccarthy-wqp14k]
+    paths: ['php/**', 'web/**', 'serveur/Config.gs']
+
+concurrency:
+  group: deploy-php-pompa
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || vars.POMPA_PHP_AUTO == '1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Vérifier les accès et le code
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PUBLIC_DIR: ${{ secrets.FTP_PUBLIC_DIR }}
+        run: |
+          for v in FTP_HOST FTP_USER FTP_PASSWORD FTP_PUBLIC_DIR; do
+            eval "x=\${$v}"; [ -n "$x" ] || { echo "::error::Secret manquant : $v (voir l'en-tête de .github/workflows/deploy-php.yml)"; exit 1; }
+          done
+          case "$FTP_PUBLIC_DIR" in *[!A-Za-z0-9/._~-]*) echo "::error::Le dossier ne doit contenir que lettres, chiffres, / . _ ~ -"; exit 1;; esac
+          for f in $(find php -name '*.php'); do php -l "$f" > /dev/null || { echo "::error::Erreur de syntaxe PHP : $f"; exit 1; }; done
+          npm test
+
+      - name: Préparer les fichiers
+        env:
+          AVEC_INSTALL: ${{ inputs.avec_install }}
+        run: |
+          node dev/build.js
+          rm -rf out && cp -r dist/php out
+          rm -f out/config.php
+          [ "$AVEC_INSTALL" = "true" ] || rm -f out/install.php
+          find out -type f | sort | head -60
+
+      - name: Envoyer par FTP
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PUBLIC_DIR: ${{ secrets.FTP_PUBLIC_DIR }}
+          FTP_SECURE: ${{ vars.FTP_SECURE }}
+        run: |
+          sudo apt-get install -y -q lftp > /dev/null
+          HOTE=$(printf '%s' "$FTP_HOST" | tr -d ' \t\r\n' | sed -E 's#^[a-zA-Z]+://##; s#/.*$##')
+          NOM=${HOTE%%:*}
+          getent hosts "$NOM" > /dev/null || { echo "::error::Le secret FTP_HOST ne correspond à aucun serveur connu : mettez seulement le nom du serveur (ex. ftp.jawladev.com), sans ftp://, sans dossier."; exit 1; }
+          FTP_HOST="$HOTE"
+          if [ "$FTP_SECURE" = "0" ]; then SSL="set ftp:ssl-allow no"; echo "::warning::FTP non chiffré (FTP_SECURE=0)."; else SSL="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes"; fi
+          LFTP_PASSWORD="$FTP_PASSWORD" lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "
+            set cmd:fail-exit yes; set net:max-retries 3; set net:timeout 30; $SSL;
+            mkdir -p -f $FTP_PUBLIC_DIR;
+            mirror --reverse --verbose --no-perms --exclude-glob config.php out $FTP_PUBLIC_DIR;
+            bye"
+          echo "Envoi terminé."
+
+      - name: Suite
+        env:
+          AVEC_INSTALL: ${{ inputs.avec_install }}
+        run: |
+          echo "### Pompa (PHP) envoyé" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$AVEC_INSTALL" = "true" ]; then
+            echo "- Première fois : ouvrez \`https://pompa.jawladev.com/install.php\` (accès MySQL, préfixe \`pompa_\`), notez la clé d'installation, puis **supprimez install.php** du serveur." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Mise à jour : \`config.php\` n'a pas été touché." >> "$GITHUB_STEP_SUMMARY"
+          fi
