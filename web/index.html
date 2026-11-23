@@ -9,6 +9,7 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>/* Installation : le navigateur peut signaler « installable » avant la fin du chargement ; on garde l'événement pour le bouton (voir montePied). */window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; });</script>
 <link rel="stylesheet" href="lib/blocversion.css">
 <link rel="stylesheet" href="styles.css">
 </head>

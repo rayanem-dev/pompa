@@ -155,6 +155,8 @@ function montePied() {
   S.lang = BasDePage.langue(); document.documentElement.lang = S.lang; BasDePage.maj({});
   S.installBtn = BoutonInstaller.monter({ langue: S.lang, serviceWorker: 'sw.js', t: tr, cible: h('span') });
   S.installBtn.className += ' sm';
+  // L'événement « installable » a pu arriver avant que le bouton écoute : on le lui rejoue.
+  if (window.__bip) { var bip = window.__bip, rejeu = new Event('beforeinstallprompt'); rejeu.prompt = function () { return bip.prompt(); }; Object.defineProperty(rejeu, 'userChoice', { get: function () { return bip.userChoice; } }); window.dispatchEvent(rejeu); }
 }
 function render() {
   var root = document.getElementById('root'); if (!root) return;
