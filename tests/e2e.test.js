@@ -47,7 +47,7 @@ test('pompiste : ouvre son poste, vend une huile au comptoir, clôture avec un m
   for (let i = 0; i < n; i += 1) { const min = Number(await ins.nth(i).getAttribute('min')); await ins.nth(i).fill(String(min + 100)); }
   assert.match(await page.locator('.dialog').innerText(), /Recette attendue/);
   await page.locator('.dialog input[type=number]').nth(n).fill('1000'); // espèces : très inférieur à l'attendu
-  await page.getByRole('button', { name: 'Clôturer le poste' }).click(); await page.waitForSelector('.dialog >> text=Écart'); assert.match(await page.locator('.dialog').innerText(), /-\d/);
+  await page.getByRole('button', { name: 'Clôturer le poste' }).click(); await page.waitForSelector('.dialog >> text=Écart'); await page.waitForFunction(() => /-\d/.test((document.querySelector('.dialog') || {}).innerText || ''), null, { timeout: 5000 }); // attend l'affichage du manque (évite une course)
   assert.deepStrictEqual(page.__erreurs, []); await ctx.close();
 });
 

@@ -110,7 +110,13 @@ function handlers(): array {
 
 /** Exécute une fonction de l'API : { ok, data } ou { ok:false, error, code }. Les écritures sont sérialisées (verrou MySQL ou transaction). */
 function rpc($token, string $fn, $args): array {
-    try { return ['ok' => true, 'data' => dispatch_($token, $fn, is_array($args) ? array_values($args) : [])]; }
+    try {
+        // Blocage entre deux requêtes simultanées (MySQL : interblocage ou attente trop longue) : la transaction est annulée, on la rejoue.
+        for ($essai = 1; ; $essai++) {
+            try { return ['ok' => true, 'data' => dispatch_($token, $fn, is_array($args) ? array_values($args) : [])]; }
+            catch (PDOException $e) { $bloque = in_array((string)$e->getCode(), ['40001', 'HY000'], true) && preg_match('/deadlock|lock wait timeout/i', $e->getMessage()); if (!$bloque || $essai >= 4) throw $e; usleep(80000 * $essai); }
+        }
+    }
     catch (PompaError $e) { return ['ok' => false, 'error' => $e->getMessage(), 'code' => $e->codeApp]; }
     catch (Throwable $e) { error_log('pompa rpc ' . $fn . ' : ' . $e); return ['ok' => false, 'error' => 'Erreur interne : ' . (empty(Cfg::$conf['debug']) ? 'voir le journal du serveur' : $e->getMessage()), 'code' => 'ERREUR']; }
 }

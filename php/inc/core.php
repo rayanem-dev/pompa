@@ -121,7 +121,8 @@ class Cache {
         if ($u->rowCount() === 0) { try { Db::q("INSERT INTO $t (k, v, exp) VALUES (?, ?, ?)", [$k, $v, $exp]); } catch (PDOException $e) { Db::q("UPDATE $t SET v = ?, exp = ? WHERE k = ?", [$v, $exp, $k]); } }
     }
     public static function remove(string $k): void { Db::q('DELETE FROM ' . Db::t('cache') . ' WHERE k = ?', [$k]); }
-    public static function purge(): void { Db::q('DELETE FROM ' . Db::t('cache') . ' WHERE exp < ?', [(int)Clock::now()]); }
+    /** Nettoyage des entrées expirées : une requête sur 25 suffit (évite les blocages entre requêtes simultanées). */
+    public static function purge(): void { if (!empty(Cfg::$conf['testing']) || mt_rand(1, 25) === 1) Db::q('DELETE FROM ' . Db::t('cache') . ' WHERE exp < ?', [(int)Clock::now()]); }
 }
 
 /** E-mail : texte + HTML mis en page. En mode test, les messages sont mémorisés (table mails) au lieu d'être envoyés. */
