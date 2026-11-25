@@ -126,7 +126,7 @@ function LoginCard() {
   var box = msgBox(); var btn = h('button', { class: 'primary big', type: 'submit' }, tr('Se connecter'));
   var nom = h('p', { class: 'muted', style: 'margin:0' }, S.info.prestataire ? '🏬 ' + S.info.prestataire : '');
   if (multi) code.onchange = function () { call('appInfo', code.value).then(function (i) { nom.textContent = i.prestataire ? '🏬 ' + i.prestataire : ''; }).catch(function (e) { nom.textContent = tr(e.message); }); };
-  return h('form', { class: 'card', onsubmit: function (e) {
+  return h('form', { class: 'card', novalidate: true, onsubmit: function (e) { // novalidate : l'identifiant « demo » n'est pas une adresse e-mail
     e.preventDefault();
     act(btn, box, function () { return call('login', mail.value, pw.value, multi ? code.value : ''); }).then(function (r) {
       if (!r) return; try { if (multi) localStorage.setItem('pompa-code', code.value.toUpperCase()); } catch (er) { /* ignore */ }

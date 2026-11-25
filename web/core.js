@@ -23,7 +23,7 @@ function h(tag, attrs) {
     else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'selected' || k === 'readOnly' || k === 'required' || k === 'multiple') later[k] = v;
     else el.setAttribute(k, v === true ? '' : v);
   });
-  (function add(list) { list.forEach(function (c) { if (c === null || c === undefined || c === false) return; if (Array.isArray(c)) add(c); else el.append(c.nodeType ? c : document.createTextNode(String(c))); }); })(Array.prototype.slice.call(arguments, 2));
+  (function add(list) { list.forEach(function (c) { if (c === null || c === undefined || c === false) return; if (Array.isArray(c)) add(c); else el.append(c.nodeType ? c : document.createTextNode(tr(String(c), true))); }); })(Array.prototype.slice.call(arguments, 2));
   Object.keys(later).forEach(function (k) { el[k] = later[k]; });
   return el;
 }
@@ -78,11 +78,14 @@ new MutationObserver(function () {
 /* ---------- Langue ---------- */
 var I18N = window.I18N || {};
 var PREFIXES = {};
-function tr(t) {
+function tr(t, discret) {
   var d = I18N[S.lang]; if (!d || !t) return t; if (d[t]) return d[t];
   var p = PREFIXES[S.lang] || (PREFIXES[S.lang] = Object.keys(d).filter(function (k) { return k.length > 6 && /[: (]$/.test(k); }));
   for (var i = 0; i < p.length; i += 1) if (t.indexOf(p[i]) === 0) return d[p[i]] + t.slice(p[i].length);
-  if (window.__manque && S.lang !== 'fr' && !tr.vu[t] && /[a-zA-ZÀ-ÿ]{3}/.test(t)) { tr.vu[t] = 1; console.log('I18N-MANQUE:' + t); }
+  var m; // textes à nombres (écran Connexions de la brique comptespreme)
+  if ((m = /^(\d+) comptes actifs · (\d+) déjà connectés · (\d+) jamais connectés$/.exec(t))) return S.lang === 'ar' ? m[1] + ' حسابات نشطة · ' + m[2] + ' سبق لهم الدخول · ' + m[3] + ' لم يدخلوا أبداً' : m[1] + ' active accounts · ' + m[2] + ' already signed in · ' + m[3] + ' never signed in';
+  if ((m = /^(\d+) comptes actifs, toutes entreprises confondues$/.exec(t))) return S.lang === 'ar' ? m[1] + ' حسابات نشطة، جميع الشركات' : m[1] + ' active accounts, all companies';
+  if (!discret && window.__manque && S.lang !== 'fr' && !tr.vu[t] && /[a-zA-ZÀ-ÿ]{3}/.test(t)) { tr.vu[t] = 1; console.log('I18N-MANQUE:' + t); }
   return t;
 }
 tr.vu = {};

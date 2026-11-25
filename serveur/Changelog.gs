@@ -3,6 +3,7 @@
  * Public (page d'accueil, pompistes) : points sans marqueur ; gérant : sans « § » ; éditeur : tout (marqueurs retirés).
  */
 var CHANGELOG = [
+  { v: '1.1.3', date: '2026-11-25', titre: 'Parcours de test', points: ['L’identifiant « demo » est accepté dans le formulaire de connexion ; l’icône de l’application est à la racine du site ; toutes les pages sont traduites en anglais et en arabe (connexions, nouveautés, licence).'] },
   { v: '1.1.2', date: '2026-11-25', titre: 'Sécurité', points: ['Le site fonctionne avec la politique de sécurité du serveur : les petits scripts de la page d’accueil sont dans des fichiers séparés.'] },
   { v: '1.1.1', date: '2026-11-23', titre: 'GPL', points: ['Le carburant « Essence super » est remplacé par le GPL (gaz de pétrole liquéfié) dans les modèles de station ; gasoil et essence sans plomb restent.'] },
   { v: '1.1.0', date: '2026-11-23', titre: 'Démonstration', points: ['Démonstration en un clic : le bouton « Essayer la démo » (ou l’identifiant demo, mot de passe demo) ouvre une station fictive aux données de la semaine, refaite chaque jour.'] },

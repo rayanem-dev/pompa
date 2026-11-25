@@ -99,7 +99,7 @@ function ReglagesPage() {
   function refresh() { call('me').then(setMe).then(drawCfg); }
   drawCfg();
   var ver = h('div'); var vp = typeof checkVersion === 'function' ? checkVersion(true) : Promise.resolve({ site: '' });
-  vp.then(function (r) { BlocVersion.monter(ver, { site: r.site || '?', serveur: S.info.version, libelles: { alerte: tr('Le site et le serveur ne sont pas à la même version : republiez le site ou redéployez Apps Script.') } }); });
+  vp.then(function (r) { BlocVersion.monter(ver, { site: r.site || '?', serveur: S.info.version, t: tr, libelles: { serveur: 'Serveur', alerte: 'Le site et le serveur ne sont pas à la même version : actualisez la page ou redéployez le serveur.' } }); });
   return h('div', { class: 'stack' }, nonConfig() ? h('section', { class: 'card stack' }, h('h2', null, '🚀 ' + tr('Modèle de station')), ModeleChoix()) : null,
     h('section', { class: 'card stack' }, h('h2', null, '⛽ ' + tr('Ma station')), h('div', { class: 'row' }, field('Nom de la station', nom, 'grow2'), field('Icône', emo, 'auto'), field('Devise', dev)), h('div', { class: 'row' }, field('Adresse', adr, 'grow2'), field('Téléphone', tel), field('NIF / RC', nif))),
     h('section', { class: 'card stack' }, h('h2', null, '🎯 ' + tr('Contrôles et alertes')), h('div', { class: 'row' }, field('Écart de caisse toléré par poste', tc), field('Écart de cuve toléré (litres)', tu), field('Alerte stock bas (par défaut)', seuil)), h('label', { class: 'inline' }, sn, tr('Autoriser la vente au comptoir sans stock'))),

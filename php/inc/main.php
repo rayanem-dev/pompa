@@ -6,7 +6,8 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.1.2', 'date' => '2026-11-25', 'titre' => 'Sécurité', 'points' => ['Le site fonctionne avec la politique de sécurité du serveur : les petits scripts de la page d’accueil sont dans des fichiers séparés.']],
+$CHANGELOG = [['v' => '1.1.3', 'date' => '2026-11-25', 'titre' => 'Parcours de test', 'points' => ['L’identifiant « demo » est accepté dans le formulaire de connexion ; l’icône de l’application est à la racine du site ; toutes les pages sont traduites en anglais et en arabe (connexions, nouveautés, licence).']],
+    ['v' => '1.1.2', 'date' => '2026-11-25', 'titre' => 'Sécurité', 'points' => ['Le site fonctionne avec la politique de sécurité du serveur : les petits scripts de la page d’accueil sont dans des fichiers séparés.']],
     ['v' => '1.1.1', 'date' => '2026-11-23', 'titre' => 'GPL', 'points' => ['Le carburant « Essence super » est remplacé par le GPL (gaz de pétrole liquéfié) dans les modèles de station ; gasoil et essence sans plomb restent.']],
     ['v' => '1.1.0', 'date' => '2026-11-23', 'titre' => 'Démonstration', 'points' => ['Démonstration en un clic : le bouton « Essayer la démo » (ou l’identifiant demo, mot de passe demo) ouvre une station fictive aux données de la semaine, refaite chaque jour.']],
     ['v' => '1.0.5', 'date' => '2026-11-23', 'titre' => 'Bouton Installer', 'points' => ['Le bouton « Installer » s’affiche de nouveau : l’annonce du navigateur n’est plus manquée quand la page se charge vite.']],
