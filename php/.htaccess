@@ -1,5 +1,38 @@
-# Pompa : protège la configuration, le schéma et le code serveur (Apache).
-<FilesMatch "^(config\.php|config\.sample\.php|schema\.sql)$">
+# Pompa sur pompa.jawladev.com (Apache / LiteSpeed) : modèle lib/hebergement/htaccess.modele, avec la politique de contenu (CSP) activée.
+
+# HTTPS obligatoire (certificat AutoSSL du sous-domaine actif).
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+<IfModule mod_headers.c>
+  # Toujours relire la page, le service worker, le manifeste et la version.
+  <FilesMatch "^(index\.html|sw\.js|version\.json|manifest\.json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # La vitrine https://jawladev.com lit la version (et l'icône) de l'application : cette seule origine est autorisée.
+  <FilesMatch "^(version\.json|icon-512\.png)$">
+    Header set Access-Control-Allow-Origin "https://jawladev.com"
+  </FilesMatch>
+
+  # ---- Sécurité (norme JawlaDev, novembre 2026) ----
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  # Pompa n'écrit plus aucun script dans les pages (tout est dans des fichiers .js) : script-src 'self' suffit. Les styles en ligne sont posés par le code (style-src 'unsafe-inline').
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.jawladev.com; media-src 'self'; font-src 'self' data:; connect-src 'self' https://*.jawladev.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+</IfModule>
+
+# Pas de listing de dossiers.
+Options -Indexes
+
+# Jamais de fichiers de travail, de sauvegardes, de configuration ni de fichiers cachés servis au public.
+<FilesMatch "(^\.|\.(md|yml|yaml|sh|log|bak|sql|lock|env|map)$)">
   Require all denied
 </FilesMatch>
-Options -Indexes
+<FilesMatch "^(config\.php|config\.sample\.php)$">
+  Require all denied
+</FilesMatch>
