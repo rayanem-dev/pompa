@@ -34,11 +34,11 @@ class Demo {
         $g = self::session_(self::EMAIL_GERANT);
         $alea = 7; $rnd = function () use (&$alea) { $alea = ($alea * 16807) % 2147483647; return $alea / 2147483647; };
         $jourDe = fn($d) => Dates::addDays(Dates::today(), -$d);
-        self::ok_($g, 'paramsSave', ['adresse' => 'Route nationale, Alger', 'tel' => '0555 12 34 56', 'nif' => '000112345678']);
+        self::ok_($g, 'paramsSave', ['adresse' => 'Route nationale, Alger', 'nif' => '000112345678']);
         self::ok_($g, 'modeleAppliquer', 'standard', true);
         self::ok_($g, 'agentCreate', ['nom' => 'Nadia (responsable)', 'email' => self::EMAIL_CHEF, 'password' => $mdp(), 'role' => 'chef']);
-        foreach (self::AGENTS as $i => $nom) self::ok_($g, 'agentCreate', ['nom' => $nom, 'email' => 'pompiste' . ($i + 1) . '@station-demo.dz', 'password' => $mdp(), 'role' => 'agent', 'tel' => '0661 00 1' . $i . ' 22']);
-        $naftal = self::ok_($g, 'fournisseurSave', ['nom' => 'Naftal', 'tel' => '0770 00 00 00']);
+        foreach (self::AGENTS as $i => $nom) self::ok_($g, 'agentCreate', ['nom' => $nom, 'email' => 'pompiste' . ($i + 1) . '@station-demo.dz', 'password' => $mdp(), 'role' => 'agent']);
+        $naftal = self::ok_($g, 'fournisseurSave', ['nom' => 'Dépôt Carburants Est']);
         $cfg = self::ok_($g, 'configuration'); $prods = self::ok_($g, 'produits');
         $agents = array_values(array_filter(self::ok_($g, 'agentsManage'), fn($a) => $a['role'] === 'agent'));
         $cherche = function (array $liste, $id) { foreach ($liste as $x) if ($x['id'] === $id) return $x; return null; };

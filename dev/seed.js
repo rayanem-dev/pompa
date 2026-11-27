@@ -19,11 +19,11 @@ function seed(app, opts) {
   (opts.stations || STATIONS).forEach((s, si) => {
     ok(call(ed, 'clientCreate', { code: s.code, nom: s.nom, admin_email: s.email, admin_nom: 'Gérant ' + s.nom, admin_password: DEMO.mot_de_passe_stations, statut: 'actif', fin_licence: '2030-12-31', vitrine: true }));
     const g = ok(call(null, 'login', s.email, DEMO.mot_de_passe_stations, s.code)).token;
-    ok(call(g, 'paramsSave', { adresse: 'Route nationale, ' + s.ville, tel: '0555 12 34 56', nif: '0001' + (si + 1) + '2345678' }));
+    ok(call(g, 'paramsSave', { adresse: 'Route nationale, ' + s.ville, nif: '0001' + (si + 1) + '2345678' }));
     ok(call(g, 'modeleAppliquer', s.modele, true));
     ok(call(g, 'agentCreate', { nom: 'Nadia (responsable)', email: 'responsable@' + s.code.toLowerCase() + '.dz', password: DEMO.mot_de_passe_stations, role: 'chef' }));
-    s.agents.forEach((nom, i) => ok(call(g, 'agentCreate', { nom, email: slug(nom.split(' ')[0]) + '@' + s.code.toLowerCase() + '.dz', password: DEMO.mot_de_passe_stations, role: 'agent', tel: '0661 00 1' + i + ' 22' })));
-    const naftal = ok(call(g, 'fournisseurSave', { nom: 'Naftal', tel: '0770 00 00 00' }));
+    s.agents.forEach((nom, i) => ok(call(g, 'agentCreate', { nom, email: slug(nom.split(' ')[0]) + '@' + s.code.toLowerCase() + '.dz', password: DEMO.mot_de_passe_stations, role: 'agent' })));
+    const naftal = ok(call(g, 'fournisseurSave', { nom: 'Dépôt Carburants Est' }));
     const cfg = ok(call(g, 'configuration'));
     const prods = ok(call(g, 'produits'));
     const agents = ok(call(g, 'agentsManage')).filter((a) => a.role === 'agent');
