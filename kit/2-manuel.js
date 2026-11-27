@@ -35,7 +35,7 @@ figure{margin:3mm 0 0;text-align:center}figure img{max-width:100%;max-height:120
 <h2 style="page-break-before:avoid;margin-top:10mm">${esc(t.intro)}</h2><p>${esc(t.introTexte)}</p>
 <ul>${t.roles.map((r) => `<li><b>${esc(r[0])}</b> — ${esc(r[1])}</li>`).join('')}</ul>
 ${part(t.pourPompiste, 'agent')}${part(t.pourStaff, 'staff')}${part(t.pourGerant, 'admin')}${editeur}${faq}
-<div class="contact"><b>${esc(t.contact)}</b><br>${esc(SIGNATURE.nom)} — ${esc(SIGNATURE.court)}<br>☎ <span dir="ltr">${SIGNATURE.tel}</span> · ✉ <span dir="ltr">${SIGNATURE.email}</span></div></body></html>`;
+<div class="contact"><b>${esc(t.contact)}</b><br>${esc(SIGNATURE.nom)}<br>✉ <span dir="ltr">${SIGNATURE.email}</span> · <span dir="ltr">${SIGNATURE.formulaire}</span></div></body></html>`;
 }
 (async () => {
   const b = await chromium.launch(); fs.mkdirSync(path.join(__dirname, 'manuel'), { recursive: true });

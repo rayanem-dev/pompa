@@ -9,7 +9,7 @@ Gestion de station-service : PWA + Google Apps Script, avec une version PHP/MySQ
 - **Site** (`web/`) : sans dépendance ni build. Tout texte affiché passe par `tr()` / `field()` / `modal()`… ; ajouter la traduction anglaise **et** arabe. Le DOM se construit avec `h()` (jamais `innerHTML`). Les guides de l'aide sont dans `web/aide.js` ; leurs captures se refont avec `node dev/aide-captures.js`.
 - **Version** : `CFG.VERSION` (Config.gs) = `Cfg::VERSION` (php/inc/core.php) = `web/version.json` = `package.json` = première entrée de `CHANGELOG` (Changelog.gs et php/inc/main.php) ; l'incrémenter à chaque livraison.
 - **Vérifier avant livraison** : `npm test` (et `npm run test:php` si le serveur change), `node dev/capture.js` pour contrôler clair / sombre / arabe, et refaire les captures du kit (`npm run kit`) si l'interface change.
-- **Kit commercial** : `kit/` (voir `kit/README.md`). Quand le propriétaire dit « fais un kitcom », suivre la liste de la bibliothèque `lib` ; signature : Rayane Redha Madani — Rayane M. — 0670779792 — rayanem@gmail.com.
+- **Kit commercial** : `kit/` (voir `kit/README.md`). Quand le propriétaire dit « fais un kitcom », suivre la liste de la bibliothèque `lib` ; signature « JawlaDev » (règle de novembre 2026) : contact `pompa@jawladev.com` et `https://jawladev.com/#contact/pompa`, jamais de téléphone ni d'adresse personnelle.
 - Noms de domaine : tables `Clients` / `Prospects` = annuaire de l'éditeur (comptespreme) ; une station = un espace (classeur Google, ou valeur de la colonne `station` en MySQL).
 - `variantes/pwa-supabase/` est la première version (React + Supabase), conservée pour référence : ne pas la faire évoluer sans demande.
 

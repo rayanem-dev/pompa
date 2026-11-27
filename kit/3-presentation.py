@@ -105,7 +105,7 @@ def construire(lang):
         col = 2 - i if rtl else i; x = 0.7 + col * 4.1; rect(s, x, 1.9, 3.9, 4.2, BLANC, ligne=RGBColor(0xDC, 0xE5, 0xF1)); rect(s, x, 1.9, 3.9, 0.12, ORANGE, rond=False)
         texte(s, x + 0.2, 2.3, 3.5, 0.7, nom, 24, BLEU, True, rtl); texte(s, x + 0.2, 3.2, 3.5, 2.8, txt, 18, ENCRE, False, rtl)
     # 9. Deux versions
-    s = nouvelle({'fr': 'Deux façons de l’héberger', 'en': 'Two ways to host it', 'ar': 'طريقتان للاستضافة'}[lang])
+    s = nouvelle({'fr': 'Rien à installer', 'en': 'Nothing to install', 'ar': 'لا شيء يُثبَّت'}[lang])
     for i, (nom, txt) in enumerate(t['versions']):
         col = 1 - i if rtl else i; x = 0.9 + col * 6.1; rect(s, x, 2.0, 5.6, 3.6, BLANC, ligne=RGBColor(0xDC, 0xE5, 0xF1)); rect(s, x, 2.0, 5.6, 0.12, BLEU, rond=False)
         texte(s, x + 0.25, 2.4, 5.1, 0.8, nom, 26, BLEU, True, rtl); texte(s, x + 0.25, 3.4, 5.1, 2.1, txt, 19, ENCRE, False, rtl)
@@ -119,8 +119,8 @@ def construire(lang):
     texte(s, 0.9, 0.9, 11.5, 1.2, t['cta'], 38, BLANC, True, rtl, PP_ALIGN.CENTER)
     rect(s, 4.9, 2.4, 3.5, 3.5, BLANC); s.shapes.add_picture(os.path.join(ICI, 'qr', 'pompa.png'), Inches(5.05), Inches(2.55), Inches(3.2), Inches(3.2))
     texte(s, 0.9, 6.0, 11.5, 0.5, URL, 18, BLANC, False, False, PP_ALIGN.CENTER)
-    texte(s, 0.9, 6.5, 11.5, 0.7, f"{SIG['nom']} — {SIG['court']} · ☎ {SIG['tel']} · ✉ {SIG['email']}", 18, RGBColor(0xFF, 0xD9, 0xB0), True, False, PP_ALIGN.CENTER)
-    os.makedirs(os.path.join(ICI, 'presentation'), exist_ok=True); f = os.path.join(ICI, 'presentation', f'Pompa-presentation-{lang}.pptx'); prs.save(f); return f
+    texte(s, 0.9, 6.5, 11.5, 0.7, f"{SIG['nom']} · ✉ {SIG['email']} · {SIG['formulaire']}", 18, RGBColor(0xFF, 0xD9, 0xB0), True, False, PP_ALIGN.CENTER)
+    os.makedirs(os.path.join(ICI, 'presentation'), exist_ok=True); f = os.path.join(ICI, 'presentation', f'Pompa-presentation-{lang}.pptx'); prs.core_properties.author = 'JawlaDev'; prs.core_properties.last_modified_by = 'JawlaDev'; prs.core_properties.title = 'Pompa'; prs.core_properties.comments = ''; prs.save(f); return f
 
 for l in (sys.argv[1:] or ['fr', 'en', 'ar']):
     print('Présentation :', os.path.relpath(construire(l), RACINE))
