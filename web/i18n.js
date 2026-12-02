@@ -465,6 +465,7 @@
     ['Accueil et installation', 'Home page and installation', 'الصفحة الرئيسية والتثبيت'],
     ['Le bouton « Installer » est aussi sur la page d’accueil, avant la connexion.', 'The “Install” button is also on the home page, before signing in.', 'زر «تثبيت» موجود أيضاً في الصفحة الرئيسية قبل تسجيل الدخول.'],
     ['Page d’accueil réorganisée : accès directs sous le titre, connexion et essai gratuit côte à côte.', 'Home page reorganised: direct access under the title, sign-in and free trial side by side.', 'إعادة ترتيب الصفحة الرئيسية: روابط مباشرة تحت العنوان، وتسجيل الدخول والتجربة المجانية جنباً إلى جنب.'],
+    ['Société', 'Company', 'الشركة'], ['Statut', 'Status', 'الحالة'], ['E-mail de l\'administrateur', 'Administrator e-mail', 'البريد الإلكتروني للمسؤول'], ['Nom de l\'administrateur', 'Administrator name', 'اسم المسؤول'], ['Contact', 'Contact', 'جهة الاتصال'], ['Fin de licence', 'License end', 'نهاية الترخيص'],
     ['Lien JawlaDev', 'JawlaDev link', 'رابط JawlaDev'],
     ['Le lien « JawlaDev » du pied de page ouvre jawladev.com.', 'The “JawlaDev” link in the footer opens jawladev.com.', 'يفتح رابط «JawlaDev» في أسفل الصفحة موقع jawladev.com.'],
     ['Rester connecté', 'Stay signed in', 'البقاء متصلاً'],
