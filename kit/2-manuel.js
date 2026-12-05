@@ -9,6 +9,7 @@ const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(racine,
 const aide = vm.runInNewContext(fs.readFileSync(path.join(racine, 'web', 'aide.js'), 'utf8') + '; ({ AIDE, FAQ })', { ROUTES: {}, normalise: (s) => s, role: () => '' });
 const CAPTURE = { 'poste-ouvrir': 'm2-ouvrir-poste', 'stock-vendre': 'm4-vente-comptoir', 'poste-cloturer': 'm5-cloturer-poste', 'postes-liste': '03-postes', cuves: '05-cuves', 'livraison-nouvelle': '08-livraison-nouvelle', stock: '09-stock', rapports: '10-rapports', 'accueil-modele': '14-assistant-demarrage', equipe: '12-equipe', reglages: '11-reglages' };
 const version = JSON.parse(fs.readFileSync(path.join(racine, 'web', 'version.json'), 'utf8')).version;
+const { FACES_AR } = require('./polices');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const img = (lang, nom) => { const f = path.join(__dirname, 'captures', lang, nom + '.png'); return fs.existsSync(f) ? 'data:image/png;base64,' + fs.readFileSync(f).toString('base64') : ''; };
 const logo = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(racine, 'web', 'logo.svg')).toString('base64');
@@ -21,7 +22,7 @@ function html(lang) {
   const faq = `<h2>${esc(t.faq)}</h2>` + aide.FAQ.map((x) => `<section class="g"><h3>${esc(tr(x[0]))}</h3><p>${esc(tr(x[1]))}</p></section>`).join('');
   const sommaire = [t.intro, t.pourPompiste, t.pourStaff, t.pourGerant, t.faq];
   return `<!doctype html><html lang="${lang}" dir="${t.dir}"><head><meta charset="utf-8"><title>${esc(t.nom)} — ${esc(t.manuel)}</title><style>
-@page{size:A4;margin:16mm 14mm 18mm}*{box-sizing:border-box}body{font:11pt/1.55 "Inter","DejaVu Sans",system-ui,sans-serif;color:#13233A;margin:0}
+${FACES_AR}@page{size:A4;margin:16mm 14mm 18mm}*{box-sizing:border-box}body{font:11pt/1.55 "Inter","Cairo","DejaVu Sans",system-ui,sans-serif;color:#13233A;margin:0}
 .cover{height:262mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;page-break-after:always;background:linear-gradient(160deg,#E3EDFA,#fff 60%)}.cover img.logo{width:42mm;border-radius:9mm}.cover h1{font-size:44pt;margin:8mm 0 2mm;color:#1E5AA8}.cover .sl{font-size:16pt;color:#F58220;font-weight:700;margin:0 0 6mm}.cover .m{font-size:20pt;margin:10mm 0 2mm}.cover small{color:#5F7189;font-size:11pt}
 h2{font-size:20pt;color:#1E5AA8;border-bottom:3px solid #F58220;padding-bottom:2mm;margin:0 0 6mm;page-break-before:always}h2.first{page-break-before:avoid}
 .g{break-inside:avoid;margin:0 0 7mm}.g h3{font-size:14pt;margin:0 0 2mm;display:flex;gap:3mm;align-items:center}.g h3 span{background:#1E5AA8;color:#fff;border-radius:50%;width:8mm;height:8mm;display:inline-flex;align-items:center;justify-content:center;font-size:11pt;flex:0 0 8mm}

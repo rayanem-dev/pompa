@@ -8,7 +8,8 @@ const b64 = (f, mime) => `data:${mime};base64,` + fs.readFileSync(f).toString('b
 const logo = b64(path.join(racine, 'web', 'logo.svg'), 'image/svg+xml'); const qr = b64(path.join(__dirname, 'qr', 'pompa.png'), 'image/png');
 const cap = (lang, n) => b64(path.join(__dirname, 'captures', lang, n + '.png'), 'image/png');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const CSS = `*{box-sizing:border-box;margin:0;padding:0}body{font:10pt/1.45 "Inter","DejaVu Sans",Arial,sans-serif;color:#13233A;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+const { FACES_AR } = require('./polices');
+const CSS = FACES_AR + `*{box-sizing:border-box;margin:0;padding:0}body{font:10pt/1.45 "Inter","Cairo","DejaVu Sans",Arial,sans-serif;color:#13233A;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet{overflow:hidden;position:relative;page-break-after:always}.sheet:last-child{page-break-after:auto}
 .band{background:#1E5AA8;color:#fff}.or{color:#F58220}.bl{color:#1E5AA8}.muted{color:#5F7189}
 .brand{display:flex;align-items:center;gap:3mm}.brand img{width:13mm;border-radius:3mm}.brand b{font-size:20pt;letter-spacing:-.5px}
