@@ -1,4 +1,4 @@
-// Kit commercial, étape 2 : manuel PDF avec captures, pour chaque profil (pompiste, responsable, gérant, éditeur), en français, anglais et arabe (de droite à gauche).
+// Kit commercial, étape 2 : manuel PDF avec captures, pour chaque profil (pompiste, responsable, gérant), en français, anglais et arabe (de droite à gauche).
 // Les guides viennent de web/aide.js et leurs traductions de web/i18n.js : l'aide intégrée et le manuel ne peuvent pas diverger.   Usage : node kit/2-manuel.js [fr en ar]
 'use strict';
 const fs = require('node:fs'); const path = require('node:path'); const vm = require('node:vm');
@@ -18,9 +18,8 @@ function html(lang) {
   const guide = (g) => { n += 1; const c = CAPTURE[g.img]; const src = c ? img(lang, c) : ''; const mobile = c && c.startsWith('m');
     return `<section class="g"><h3><span>${n}</span> ${esc(tr(g.titre))}</h3><p>${esc(tr(g.intro))}</p><ol>${g.etapes.map((e) => `<li>${esc(tr(e))}</li>`).join('')}</ol>${g.astuce ? `<p class="astuce">💡 ${esc(tr(g.astuce))}</p>` : ''}${src ? `<figure class="${mobile ? 'mob' : ''}"><img src="${src}"><figcaption>${esc(t.capLegende)} — ${esc(tr(g.titre))}</figcaption></figure>` : ''}</section>`; };
   const part = (titre, profil) => `<h2>${esc(titre)}</h2>${aide.AIDE.filter((g) => g.profil === profil).map(guide).join('')}`;
-  const editeur = `<h2>${esc(t.pourEditeur)}</h2>` + t.editeur.map((e, i) => `<section class="g"><h3><span>${i + 1}</span> ${esc(e[0])}</h3><p>${esc(e[1])}</p></section>`).join('') + `<figure><img src="${img(lang, '15-console-editeur')}"><figcaption>${esc(t.capLegende)} — ${esc(t.pourEditeur)}</figcaption></figure>`;
   const faq = `<h2>${esc(t.faq)}</h2>` + aide.FAQ.map((x) => `<section class="g"><h3>${esc(tr(x[0]))}</h3><p>${esc(tr(x[1]))}</p></section>`).join('');
-  const sommaire = [t.intro, t.pourPompiste, t.pourStaff, t.pourGerant, t.pourEditeur, t.faq];
+  const sommaire = [t.intro, t.pourPompiste, t.pourStaff, t.pourGerant, t.faq];
   return `<!doctype html><html lang="${lang}" dir="${t.dir}"><head><meta charset="utf-8"><title>${esc(t.nom)} — ${esc(t.manuel)}</title><style>
 @page{size:A4;margin:16mm 14mm 18mm}*{box-sizing:border-box}body{font:11pt/1.55 "Inter","DejaVu Sans",system-ui,sans-serif;color:#13233A;margin:0}
 .cover{height:262mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;page-break-after:always;background:linear-gradient(160deg,#E3EDFA,#fff 60%)}.cover img.logo{width:42mm;border-radius:9mm}.cover h1{font-size:44pt;margin:8mm 0 2mm;color:#1E5AA8}.cover .sl{font-size:16pt;color:#F58220;font-weight:700;margin:0 0 6mm}.cover .m{font-size:20pt;margin:10mm 0 2mm}.cover small{color:#5F7189;font-size:11pt}
@@ -34,7 +33,7 @@ figure{margin:3mm 0 0;text-align:center}figure img{max-width:100%;max-height:120
 <h2 class="first" style="page-break-before:avoid">${esc(t.sommaire)}</h2><ol class="toc">${sommaire.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
 <h2 style="page-break-before:avoid;margin-top:10mm">${esc(t.intro)}</h2><p>${esc(t.introTexte)}</p>
 <ul>${t.roles.map((r) => `<li><b>${esc(r[0])}</b> — ${esc(r[1])}</li>`).join('')}</ul>
-${part(t.pourPompiste, 'agent')}${part(t.pourStaff, 'staff')}${part(t.pourGerant, 'admin')}${editeur}${faq}
+${part(t.pourPompiste, 'agent')}${part(t.pourStaff, 'staff')}${part(t.pourGerant, 'admin')}${faq}
 <div class="contact"><b>${esc(t.contact)}</b><br>${esc(SIGNATURE.nom)}<br>✉ <span dir="ltr">${SIGNATURE.email}</span> · <span dir="ltr">${SIGNATURE.formulaire}</span></div></body></html>`;
 }
 (async () => {

@@ -6,7 +6,7 @@ Tout pour vendre Pompa, dans les trois langues du produit (français, anglais, a
 |---|---|---|---|
 | 0 | **Démonstration simulée** : script de 10 minutes et captures propres (ordinateur et téléphone) | `demo/DEMO.md`, `captures/<langue>/` | `node kit/1-captures.js` |
 | 1 | **Aide complète dans l'application** (guides par profil, bouton ❓, captures) | `../web/aide.js`, `../web/aide/<langue>/` | `node dev/aide-captures.js` |
-| 2 | **Manuel PDF** avec captures, un chapitre par profil (pompiste, responsable, gérant, éditeur) | `manuel/Pompa-manuel-<langue>.pdf` | `node kit/2-manuel.js` |
+| 2 | **Manuel PDF** avec captures, un chapitre par profil (pompiste, responsable, gérant) | `manuel/Pompa-manuel-<langue>.pdf` | `node kit/2-manuel.js` |
 | 3 | **Présentation PowerPoint** (11 diapositives, arabe de droite à gauche) | `presentation/Pompa-presentation-<langue>.pptx` | `python3 kit/3-presentation.py` (python-pptx) |
 | 4 | **E-mails vendeur HTML** prêts à envoyer : premier contact, version direction, relance, message court | `emails/<langue>/` | `node kit/4-emails.js` |
 | 5 | **Flyer A5 recto-verso** avec QR code et **dépliant A4 à deux plis** | `flyer/Pompa-flyer-A5-recto-verso-<langue>.pdf`, `flyer/Pompa-depliant-A4-2-plis-<langue>.pdf` | `node kit/5-flyer.js` |

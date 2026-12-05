@@ -52,9 +52,8 @@ async function pour(langue, port, b) {
   for (let i = 0; i < n; i += 1) { const min = Number(await ins.nth(i).getAttribute('min')); await ins.nth(i).fill(String(min + 135 + i * 40)); }
   const so = (await api(base, null, 'login', 'sofiane@alamal.dz', 'demo1234', 'ALAMAL')).token; const cur = await api(base, so, 'posteCourant'); const attS = cur.releves.reduce((t, r, i) => t + (135 + i * 40) * r.prix, 0) + 1250; const carS = Math.round(attS * 0.2);
   await p.locator('.dialog input[type=number]').nth(n).fill(String(Math.round(attS) - carS - 650)); await p.locator('.dialog input[type=number]').nth(n + 1).fill(String(carS)); await p.waitForTimeout(800); await photo(p, 'm5-cloturer-poste', '.dialog'); await p.locator('.dialog form button[type=submit]').click(); try { await p.waitForSelector('.dialog table', { timeout: 10000 }); } catch (e) { await p.screenshot({ path: path.join(os.tmpdir(), 'kit-echec-' + langue + '.png') }); throw e; } await p.waitForTimeout(500); await photo(p, 'm6-poste-cloture', '.dialog'); await s.ctx.close();
-  // 4. Station neuve : assistant de démarrage ; console de l'éditeur
+  // 4. Station neuve : assistant de démarrage
   s = await nouveau({ width: 1280, height: 800 }); p = s.page; await connecter(p, 'NEUVE', 'gerant@neuve.dz'); await p.waitForSelector('.types'); await p.waitForTimeout(500); await photo(p, '14-assistant-demarrage'); await s.ctx.close();
-  s = await nouveau({ width: 1280, height: 800 }); p = s.page; await connecter(p, 'ADMIN', 'admin@pompa.local', 'pompa1234'); await aller(p, '/clients'); await p.waitForTimeout(500); await photo(p, '15-console-editeur'); await s.ctx.close();
   if (erreurs.length) throw new Error('Erreurs JavaScript pendant la démonstration (' + langue + ') :\n' + erreurs.join('\n'));
 }
 (async () => {
