@@ -61,5 +61,6 @@ test('les messages d\'erreur et les fonctions exposées de la version PHP sont c
   const erreurs = (src) => new Set([...src.matchAll(/httpErr_\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\'/g, "'")));
   const jsAll = new Set(); fs.readdirSync(path.join(racine, 'serveur')).filter((f) => f.endsWith('.gs')).forEach((f) => erreurs(fs.readFileSync(path.join(racine, 'serveur', f), 'utf8')).forEach((m) => jsAll.add(m)));
   const phpAll = new Set(); fs.readdirSync(path.join(racine, 'php', 'inc')).filter((f) => f.endsWith('.php')).forEach((f) => erreurs(fs.readFileSync(path.join(racine, 'php', 'inc', f), 'utf8')).forEach((m) => phpAll.add(m)));
-  const hors = [...phpAll].filter((m) => !jsAll.has(m)); assert.deepStrictEqual(hors, [], 'messages PHP absents du serveur Apps Script (donc non traduits)');
+  const i18n = fs.readFileSync(path.join(racine, 'web', 'i18n.js'), 'utf8'); // messages propres à la version PHP (API d'administration JawlaDev) : acceptés s'ils sont traduits
+  const hors = [...phpAll].filter((m) => !jsAll.has(m) && !i18n.includes("'" + m.replace(/'/g, "\\'") + "'")); assert.deepStrictEqual(hors, [], 'messages PHP absents du serveur Apps Script (donc non traduits)');
 });

@@ -119,7 +119,20 @@ function InstallCard() {
   } }, h('h2', null, '🚀 ' + tr('Première installation')), h('p', { class: 'muted' }, tr('Créez le compte de l’éditeur. La clé d’installation est la propriété de script INSTALL_KEY (voir le guide).')),
     h('div', { class: 'stack' }, field('Nom', bind('nom')), field('E-mail', bind('email', 'email')), field('Mot de passe (8 caractères minimum)', bind('password', 'password')), field('Clé d’installation', bind('cle', 'password')), box, btn));
 }
+function InvitationCard(jeton) { // lien reçu par e-mail : choisir son mot de passe (lien à usage unique)
+  var box = msgBox(); var pw = h('input', { type: 'password', autocomplete: 'new-password', minlength: '8' }); var pw2 = h('input', { type: 'password', autocomplete: 'new-password', minlength: '8' });
+  var nom = h('p', { class: 'muted', style: 'margin:0' }); var btn = h('button', { class: 'primary big', type: 'submit' }, tr('Choisir mon mot de passe'));
+  call('invitation', jeton).then(function (i) { nom.textContent = '🏬 ' + i.nom + ' · ' + i.email; }).catch(function (e) { box.show(e.message); btn.disabled = true; });
+  return h('form', { class: 'card', onsubmit: function (e) {
+    e.preventDefault(); if (pw.value !== pw2.value) { box.show('Les deux mots de passe sont différents'); return; }
+    act(btn, box, function () { return call('invitation', jeton, pw.value); }).then(function (r) {
+      if (!r) return; try { localStorage.setItem('pompa-code', r.code); } catch (er) { /* ignore */ }
+      saveSession(r.token); S.back = null; history.replaceState(null, '', location.pathname + '?c=' + encodeURIComponent(r.code) + '#/'); boot();
+    });
+  } }, h('h2', null, '👋 ' + tr('Bienvenue')), nom, field('Mot de passe', pw), field('Confirmez le mot de passe', pw2), box, btn);
+}
 function LoginCard() {
+  var invitation = new URLSearchParams(location.search).get('invitation'); if (invitation) return InvitationCard(invitation);
   var multi = S.info.multi; var saved = ''; try { saved = localStorage.getItem('pompa-code') || ''; } catch (e) { /* ignore */ }
   var code = h('input', { value: (new URLSearchParams(location.search).get('c') || saved || '').toUpperCase(), placeholder: 'ex. HORIZON', autocapitalize: 'characters', autocomplete: 'organization' });
   var mail = h('input', { type: 'email', autocomplete: 'username', placeholder: 'vous@exemple.dz' }); var pw = h('input', { type: 'password', autocomplete: 'current-password' });

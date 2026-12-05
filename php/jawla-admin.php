@@ -13,6 +13,6 @@ try {
     if (!empty($conf['testing'])) { $o = Props::get('TEST_OFFSET'); Clock::$offset = $o !== null ? (float)$o : 0.0; }
     $https = (($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off') || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https' || !empty($conf['testing']);
     [$statut, $corps] = JawlaAdmin::repondre(['methode' => (string)($_SERVER['REQUEST_METHOD'] ?? 'GET'), 'chemin' => (string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH),
-        'heure' => $_SERVER['HTTP_X_JD_TIME'] ?? '', 'nonce' => $_SERVER['HTTP_X_JD_NONCE'] ?? '', 'sig' => $_SERVER['HTTP_X_JD_SIG'] ?? '', 'corps' => (string)file_get_contents('php://input'), 'https' => $https]);
+        'heure' => $_SERVER['HTTP_X_JD_TIME'] ?? '', 'nonce' => $_SERVER['HTTP_X_JD_NONCE'] ?? '', 'sig' => $_SERVER['HTTP_X_JD_SIG'] ?? '', 'idem' => $_SERVER['HTTP_X_JD_IDEM'] ?? '', 'corps' => (string)file_get_contents('php://input'), 'https' => $https]);
     fin($statut, $corps);
 } catch (Throwable $e) { error_log('pompa jawla-admin : ' . $e->getMessage()); fin(500); }

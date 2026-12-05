@@ -3,6 +3,7 @@
  * Public (page d'accueil, pompistes) : points sans marqueur ; gérant : sans « § » ; éditeur : tout (marqueurs retirés).
  */
 var CHANGELOG = [
+  { v: '1.3.0', date: '2026-12-05', titre: 'Actions JawlaDev', points: ['JawlaDev peut aussi créer une station d’essai (avec invitation par e-mail pour choisir le mot de passe) et prolonger, suspendre, réactiver ou convertir une licence.'] },
   { v: '1.2.0', date: '2026-12-05', titre: 'Administration JawlaDev', points: ['Une route d’administration en lecture seule, protégée par une clé secrète, permet à JawlaDev de consulter la liste des stations clientes et de leurs licences.'] },
   { v: '1.1.4', date: '2026-11-26', titre: 'Sécurité du serveur', points: ['Le serveur envoie les en-têtes de protection (HTTPS obligatoire, politique de contenu, anti-intégration dans d’autres sites) et laisse la vitrine JawlaDev lire la version.'] },
   { v: '1.1.3', date: '2026-11-25', titre: 'Parcours de test', points: ['L’identifiant « demo » est accepté dans le formulaire de connexion ; l’icône de l’application est à la racine du site ; toutes les pages sont traduites en anglais et en arabe (connexions, nouveautés, licence).'] },

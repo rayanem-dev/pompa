@@ -6,7 +6,8 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.2.0', 'date' => '2026-12-05', 'titre' => 'Administration JawlaDev', 'points' => ['Une route d’administration en lecture seule, protégée par une clé secrète, permet à JawlaDev de consulter la liste des stations clientes et de leurs licences.']],
+$CHANGELOG = [['v' => '1.3.0', 'date' => '2026-12-05', 'titre' => 'Actions JawlaDev', 'points' => ['JawlaDev peut aussi créer une station d’essai (avec invitation par e-mail pour choisir le mot de passe) et prolonger, suspendre, réactiver ou convertir une licence.']],
+    ['v' => '1.2.0', 'date' => '2026-12-05', 'titre' => 'Administration JawlaDev', 'points' => ['Une route d’administration en lecture seule, protégée par une clé secrète, permet à JawlaDev de consulter la liste des stations clientes et de leurs licences.']],
     ['v' => '1.1.4', 'date' => '2026-11-26', 'titre' => 'Sécurité du serveur', 'points' => ['Le serveur envoie les en-têtes de protection (HTTPS obligatoire, politique de contenu, anti-intégration dans d’autres sites) et laisse la vitrine JawlaDev lire la version.']],
     ['v' => '1.1.3', 'date' => '2026-11-25', 'titre' => 'Parcours de test', 'points' => ['L’identifiant « demo » est accepté dans le formulaire de connexion ; l’icône de l’application est à la racine du site ; toutes les pages sont traduites en anglais et en arabe (connexions, nouveautés, licence).']],
     ['v' => '1.1.2', 'date' => '2026-11-25', 'titre' => 'Sécurité', 'points' => ['Le site fonctionne avec la politique de sécurité du serveur : les petits scripts de la page d’accueil sont dans des fichiers séparés.']],
@@ -50,6 +51,7 @@ function publicFns(): array {
         },
         'login' => fn($a) => Demo::compte($a[0] ?? '', $a[1] ?? '') ? Demo::connecter($a[0]) : Auth::login($a[0] ?? '', $a[1] ?? '', $a[2] ?? ''),
         'demo' => fn($a) => Demo::connecter($a[0] ?? 'demo'),
+        'invitation' => fn($a) => JawlaAdmin::invitation($a[0] ?? '', $a[1] ?? null),
         'install' => function ($a) {
             $cle = (string)(Props::get('INSTALL_KEY') ?? ''); if ($cle === '') throw httpErr_('Définissez d\'abord la propriété de script INSTALL_KEY (Paramètres du projet Apps Script)');
             if (Setup::installed()) throw httpErr_('L\'application est déjà installée'); if ((string)($a[3] ?? '') !== $cle) throw httpErr_('Clé d\'installation incorrecte');
