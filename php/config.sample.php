@@ -12,5 +12,7 @@ return [
         'APP_SHELL_URL' => 'https://pompa.jawladev.com/', // adresse publique du site, avec le « / » final
         // 'OWNER_EMAILS' => 'vous@exemple.dz', // facultatif : e-mails autorisés pour la console de l'éditeur
     ],
+    // API d'administration JawlaDev (lecture seule) : de préférence la variable d'environnement JAWLA_ADMIN_KEY de l'hébergement (32 caractères au moins, openssl rand -base64 48) ; à défaut, la clé ici, dans config.php sur le serveur seulement (jamais dans le dépôt).
+    // 'jawla_admin_key' => '',
     'debug' => false,                     // true : affiche le détail des erreurs internes (jamais en production)
 ];

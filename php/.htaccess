@@ -6,6 +6,9 @@ RewriteCond %{HTTPS} off
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# API d'administration JawlaDev (lecture seule, signée) : adresse publique réécrite vers jawla-admin.php, sans redirection.
+RewriteRule ^jawla-admin/v1/(clients|ping)/?$ jawla-admin.php [L,QSA]
+
 <IfModule mod_headers.c>
   # Toujours relire la page, le service worker, le manifeste et la version.
   <FilesMatch "^(index\.html|sw\.js|version\.json|manifest\.json)$">

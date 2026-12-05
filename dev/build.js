@@ -32,7 +32,7 @@ fs.writeFileSync(path.join(site, 'config.js'), `// Généré par dev/build.js : 
 fs.writeFileSync(path.join(site, '.nojekyll'), '');
 // 3. Version PHP / MySQL : le même site (avec l'API « api.php ») + le code serveur PHP, prêt à téléverser chez un hébergeur.
 const phpDir = path.join(dist, 'php'); (function copier(a, b) { fs.mkdirSync(b, { recursive: true }); fs.readdirSync(a).forEach((f) => { const s2 = path.join(a, f); const d = path.join(b, f); if (fs.statSync(s2).isDirectory()) copier(s2, d); else fs.copyFileSync(s2, d); }); })(site, phpDir);
-['api.php', 'install.php', 'config.sample.php', 'schema.sql', '.htaccess'].forEach((f) => fs.copyFileSync(path.join(racine, 'php', f), path.join(phpDir, f)));
+['api.php', 'jawla-admin.php', 'install.php', 'config.sample.php', 'schema.sql', '.htaccess'].forEach((f) => fs.copyFileSync(path.join(racine, 'php', f), path.join(phpDir, f)));
 (function copier(a, b) { fs.mkdirSync(b, { recursive: true }); fs.readdirSync(a).forEach((f) => { const s2 = path.join(a, f); const d = path.join(b, f); if (fs.statSync(s2).isDirectory()) copier(s2, d); else fs.copyFileSync(s2, d); }); })(path.join(racine, 'php', 'inc'), path.join(phpDir, 'inc'));
 fs.copyFileSync(path.join(racine, 'php', 'inc', '.htaccess'), path.join(phpDir, 'inc', '.htaccess'));
 fs.writeFileSync(path.join(phpDir, 'config.js'), "// Généré par dev/build.js : version PHP, l'API est api.php (même dossier que le site).\nwindow.POMPA = { api: 'api.php' };\n");

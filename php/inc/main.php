@@ -6,7 +6,8 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.1.4', 'date' => '2026-11-26', 'titre' => 'Sécurité du serveur', 'points' => ['Le serveur envoie les en-têtes de protection (HTTPS obligatoire, politique de contenu, anti-intégration dans d’autres sites) et laisse la vitrine JawlaDev lire la version.']],
+$CHANGELOG = [['v' => '1.2.0', 'date' => '2026-12-05', 'titre' => 'Administration JawlaDev', 'points' => ['Une route d’administration en lecture seule, protégée par une clé secrète, permet à JawlaDev de consulter la liste des stations clientes et de leurs licences.']],
+    ['v' => '1.1.4', 'date' => '2026-11-26', 'titre' => 'Sécurité du serveur', 'points' => ['Le serveur envoie les en-têtes de protection (HTTPS obligatoire, politique de contenu, anti-intégration dans d’autres sites) et laisse la vitrine JawlaDev lire la version.']],
     ['v' => '1.1.3', 'date' => '2026-11-25', 'titre' => 'Parcours de test', 'points' => ['L’identifiant « demo » est accepté dans le formulaire de connexion ; l’icône de l’application est à la racine du site ; toutes les pages sont traduites en anglais et en arabe (connexions, nouveautés, licence).']],
     ['v' => '1.1.2', 'date' => '2026-11-25', 'titre' => 'Sécurité', 'points' => ['Le site fonctionne avec la politique de sécurité du serveur : les petits scripts de la page d’accueil sont dans des fichiers séparés.']],
     ['v' => '1.1.1', 'date' => '2026-11-23', 'titre' => 'GPL', 'points' => ['Le carburant « Essence super » est remplacé par le GPL (gaz de pétrole liquéfié) dans les modèles de station ; gasoil et essence sans plomb restent.']],
