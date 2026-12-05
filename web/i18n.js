@@ -495,6 +495,8 @@
     ['Confirmez le mot de passe', 'Confirm the password', 'أكّد كلمة المرور'],
     ['Les deux mots de passe sont différents', 'The two passwords are different', 'كلمتا المرور غير متطابقتين'],
     ['Lien d\'invitation invalide ou expiré', 'Invitation link invalid or expired', 'رابط الدعوة غير صالح أو منتهي الصلاحية'],
+    ['E-mails', 'E-mails', 'البريد الإلكتروني'],
+    ['Les e-mails de Pompa (invitations, accès créés) partent maintenant de l’adresse pompa@ du domaine, mieux acceptée par les messageries.', 'Pompa e-mails (invitations, created accounts) now come from the pompa@ address of the domain, which mail providers accept more readily.', 'تُرسل رسائل بومبا (الدعوات، الحسابات المنشأة) الآن من عنوان pompa@ الخاص بالنطاق، وهو أكثر قبولًا لدى مزودي البريد.'],
     ['Actions JawlaDev', 'JawlaDev actions', 'إجراءات جولة ديف'],
     ['JawlaDev peut aussi créer une station d’essai (avec invitation par e-mail pour choisir le mot de passe) et prolonger, suspendre, réactiver ou convertir une licence.', 'JawlaDev can also create a trial station (with an e-mail invitation to choose the password) and extend, suspend, reactivate or convert a licence.', 'يمكن لجولة ديف أيضًا إنشاء محطة تجريبية (بدعوة بالبريد لاختيار كلمة المرور) وتمديد الترخيص أو تعليقه أو إعادة تفعيله أو تحويله.'],
     ['Administration JawlaDev', 'JawlaDev administration', 'إدارة جولة ديف'],

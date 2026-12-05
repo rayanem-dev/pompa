@@ -46,7 +46,7 @@ class Dates {
 
 /* ---------- Configuration et base de données ---------- */
 class Cfg {
-    const VERSION = '1.3.0';
+    const VERSION = '1.3.1';
     const NOM = 'Pompa';
     const EDITEUR = 'Pompa';
     const COPYRIGHT = '© 2026 JawlaDev — Tous droits réservés';
@@ -133,9 +133,13 @@ class Mail {
             . (!empty($o['cta']) ? '<p style="margin:20px 0"><a href="' . self::esc($o['cta']['url']) . '" style="background:#1E5AA8;color:#fff;text-decoration:none;padding:11px 20px;border-radius:10px;font-weight:600">' . self::esc($o['cta']['label']) . '</a></p>' : '')
             . '<div style="color:#6b7785;font-size:12px;margin-top:24px">' . self::esc(Cfg::COPYRIGHT) . '</div></div>';
         if (!empty(Cfg::$conf['testing'])) { Db::q('INSERT INTO ' . Db::t('mails') . ' (date, a, sujet, corps) VALUES (?, ?, ?, ?)', [Dates::now(), (string)$o['to'], (string)$o['subject'], $body]); return; }
-        $from = Cfg::$conf['mail_from'] ?? ('no-reply@' . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
+        // Expéditeur : celui du config.php, sauf l'exemple du modèle ou l'adresse no-reply@ générée à l'installation (boîte inexistante : souvent refusé ou classé indésirable) ; à défaut, pompa@ du domaine du site (SPF / DKIM de l'hébergeur).
+        $from = (string)(Cfg::$conf['mail_from'] ?? ''); $hote = preg_replace('/^www\./', '', strtolower((string)preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'))));
+        if ($from === '' || preg_match('/^no-reply@|@exemple\.\w+$/i', $from) || !filter_var($from, FILTER_VALIDATE_EMAIL)) $from = 'pompa@' . preg_replace('/^[a-z0-9-]+\.(?=[a-z0-9-]+\.[a-z]+$)/', '', $hote);
         $h = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: " . Cfg::NOM . " <$from>\r\n" . (!empty($o['replyTo']) ? 'Reply-To: ' . $o['replyTo'] . "\r\n" : '');
-        @mail((string)$o['to'], '=?UTF-8?B?' . base64_encode((string)$o['subject']) . '?=', $html, $h);
+        $sujet = '=?UTF-8?B?' . base64_encode((string)$o['subject']) . '?=';
+        $envoye = @mail((string)$o['to'], $sujet, $html, $h, '-f' . $from); if (!$envoye) $envoye = @mail((string)$o['to'], $sujet, $html, $h);
+        if (!$envoye) error_log('pompa : e-mail non accepté par le serveur d\'envoi (' . $o['to'] . ')');
     }
 }
 
