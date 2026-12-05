@@ -3,6 +3,7 @@
  * Public (page d'accueil, pompistes) : points sans marqueur ; gérant : sans « § » ; éditeur : tout (marqueurs retirés).
  */
 var CHANGELOG = [
+  { v: '1.3.2', date: '2026-12-05', titre: 'Envoi des e-mails', points: ['Pompa peut envoyer ses e-mails par la boîte pompa@ de l’hébergeur (envoi authentifié), pour que les invitations arrivent bien.'] },
   { v: '1.3.1', date: '2026-12-05', titre: 'E-mails', points: ['Les e-mails de Pompa (invitations, accès créés) partent maintenant de l’adresse pompa@ du domaine, mieux acceptée par les messageries.'] },
   { v: '1.3.0', date: '2026-12-05', titre: 'Actions JawlaDev', points: ['JawlaDev peut aussi créer une station d’essai (avec invitation par e-mail pour choisir le mot de passe) et prolonger, suspendre, réactiver ou convertir une licence.'] },
   { v: '1.2.0', date: '2026-12-05', titre: 'Administration JawlaDev', points: ['Une route d’administration en lecture seule, protégée par une clé secrète, permet à JawlaDev de consulter la liste des stations clientes et de leurs licences.'] },

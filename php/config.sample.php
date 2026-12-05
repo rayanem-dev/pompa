@@ -12,6 +12,8 @@ return [
         'APP_SHELL_URL' => 'https://pompa.jawladev.com/', // adresse publique du site, avec le « / » final
         // 'OWNER_EMAILS' => 'vous@exemple.dz', // facultatif : e-mails autorisés pour la console de l'éditeur
     ],
+    // Envoi des e-mails par la boîte de l'application (recommandé : bien mieux accepté que la fonction mail() de PHP). Variables d'environnement équivalentes : POMPA_SMTP_HOST, _PORT, _SECURE, _USER, _PASS.
+    // 'smtp' => ['host' => 'mail.jawladev.com', 'port' => 465, 'secure' => 'ssl', 'user' => 'pompa@jawladev.com', 'pass' => 'mot de passe de la boîte'], // secure : ssl (465) ou tls (587)
     // API d'administration JawlaDev (lecture seule) : de préférence la variable d'environnement JAWLA_ADMIN_KEY de l'hébergement (32 caractères au moins, openssl rand -base64 48) ; à défaut, la clé ici, dans config.php sur le serveur seulement (jamais dans le dépôt).
     // 'jawla_admin_key' => '',
     'debug' => false,                     // true : affiche le détail des erreurs internes (jamais en production)

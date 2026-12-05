@@ -46,7 +46,7 @@ class Dates {
 
 /* ---------- Configuration et base de données ---------- */
 class Cfg {
-    const VERSION = '1.3.1';
+    const VERSION = '1.3.2';
     const NOM = 'Pompa';
     const EDITEUR = 'Pompa';
     const COPYRIGHT = '© 2026 JawlaDev — Tous droits réservés';
@@ -138,8 +138,41 @@ class Mail {
         if ($from === '' || preg_match('/^no-reply@|@exemple\.\w+$/i', $from) || !filter_var($from, FILTER_VALIDATE_EMAIL)) $from = 'pompa@' . preg_replace('/^[a-z0-9-]+\.(?=[a-z0-9-]+\.[a-z]+$)/', '', $hote);
         $h = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: " . Cfg::NOM . " <$from>\r\n" . (!empty($o['replyTo']) ? 'Reply-To: ' . $o['replyTo'] . "\r\n" : '');
         $sujet = '=?UTF-8?B?' . base64_encode((string)$o['subject']) . '?=';
+        $smtp = self::smtpConf();
+        if ($smtp) { // envoi authentifié par la boîte de l'application (recommandé : bien mieux accepté que mail())
+            if (filter_var($smtp['user'], FILTER_VALIDATE_EMAIL)) $from = $smtp['user']; // l'expéditeur est la boîte authentifiée
+            $h = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\nFrom: " . Cfg::NOM . " <$from>\r\nTo: " . $o['to'] . "\r\nSubject: $sujet\r\nDate: " . gmdate('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . '@' . substr($from, strrpos($from, '@') + 1) . ">\r\n" . (!empty($o['replyTo']) ? 'Reply-To: ' . $o['replyTo'] . "\r\n" : '');
+            if (self::smtpSend($smtp, $from, (string)$o['to'], $h . "\r\n" . chunk_split(base64_encode($html)))) return;
+            error_log('pompa : envoi SMTP refusé, essai avec mail() (' . $o['to'] . ')');
+        }
         $envoye = @mail((string)$o['to'], $sujet, $html, $h, '-f' . $from); if (!$envoye) $envoye = @mail((string)$o['to'], $sujet, $html, $h);
         if (!$envoye) error_log('pompa : e-mail non accepté par le serveur d\'envoi (' . $o['to'] . ')');
+    }
+
+    /** Réglages SMTP : config.php (« smtp » => [host, port, secure, user, pass]) ou variables d'environnement POMPA_SMTP_HOST / _PORT / _SECURE / _USER / _PASS. Jamais dans le dépôt. */
+    private static function smtpConf(): ?array {
+        $c = Cfg::$conf['smtp'] ?? []; $e = fn($k) => (string)(getenv('POMPA_SMTP_' . $k) ?: '');
+        $host = (string)($c['host'] ?? '') ?: $e('HOST'); if ($host === '') return null;
+        $port = (int)($c['port'] ?? 0) ?: (int)$e('PORT') ?: 587; $secure = strtolower((string)($c['secure'] ?? '') ?: $e('SECURE') ?: ($port === 465 ? 'ssl' : 'tls'));
+        return ['host' => $host, 'port' => $port, 'secure' => $secure, 'user' => (string)($c['user'] ?? '') ?: $e('USER'), 'pass' => (string)($c['pass'] ?? '') ?: $e('PASS')];
+    }
+    private static function smtpLire($f): array { $rep = ''; while (($l = fgets($f, 1024)) !== false) { $rep .= $l; if (strlen($l) < 4 || $l[3] !== '-') break; } return [(int)substr($rep, 0, 3), $rep]; }
+    private static function smtpCmd($f, string $cmd, array $ok): bool { fwrite($f, $cmd . "\r\n"); [$code, $rep] = self::smtpLire($f); if (!in_array($code, $ok, true)) { error_log('pompa SMTP : ' . (preg_match('/^(EHLO|STARTTLS|MAIL|RCPT|DATA|QUIT)\b/', $cmd) ? trim($cmd) : '(identifiants)') . ' → ' . trim($rep)); return false; } return true; }
+    /** Client SMTP minimal : SSL (465) ou STARTTLS (587), AUTH LOGIN, un destinataire. Retourne false au moindre refus (l'erreur est journalisée, sans mot de passe). */
+    private static function smtpSend(array $c, string $from, string $to, string $donnees): bool {
+        $f = @stream_socket_client(($c['secure'] === 'ssl' ? 'ssl://' : 'tcp://') . $c['host'] . ':' . $c['port'], $en, $es, 15); if (!$f) { error_log('pompa SMTP : connexion impossible à ' . $c['host'] . ':' . $c['port'] . " ($es)"); return false; }
+        stream_set_timeout($f, 20);
+        try {
+            [$code] = self::smtpLire($f); if ($code !== 220) return false;
+            $nom = substr($from, strrpos($from, '@') + 1) ?: 'localhost';
+            if (!self::smtpCmd($f, 'EHLO ' . $nom, [250])) return false;
+            if ($c['secure'] === 'tls') { if (!self::smtpCmd($f, 'STARTTLS', [220]) || !@stream_socket_enable_crypto($f, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) { error_log('pompa SMTP : STARTTLS refusé'); return false; } if (!self::smtpCmd($f, 'EHLO ' . $nom, [250])) return false; }
+            if ($c['user'] !== '' && (!self::smtpCmd($f, 'AUTH LOGIN', [334]) || !self::smtpCmd($f, base64_encode($c['user']), [334]) || !self::smtpCmd($f, base64_encode($c['pass']), [235]))) return false;
+            if (!self::smtpCmd($f, 'MAIL FROM:<' . $from . '>', [250]) || !self::smtpCmd($f, 'RCPT TO:<' . $to . '>', [250, 251]) || !self::smtpCmd($f, 'DATA', [354])) return false;
+            $corps = preg_replace('/^\./m', '..', str_replace(["\r\n", "\r", "\n"], "\n", $donnees)); $corps = str_replace("\n", "\r\n", $corps);
+            if (!self::smtpCmd($f, rtrim($corps, "\r\n") . "\r\n.", [250])) return false;
+            self::smtpCmd($f, 'QUIT', [221]); return true;
+        } finally { fclose($f); }
     }
 }
 
