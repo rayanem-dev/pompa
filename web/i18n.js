@@ -495,6 +495,8 @@
     ['Confirmez le mot de passe', 'Confirm the password', 'أكّد كلمة المرور'],
     ['Les deux mots de passe sont différents', 'The two passwords are different', 'كلمتا المرور غير متطابقتين'],
     ['Lien d\'invitation invalide ou expiré', 'Invitation link invalid or expired', 'رابط الدعوة غير صالح أو منتهي الصلاحية'],
+    ['Nouveautés publiées', 'News published', 'نشر المستجدات'],
+    ['Les nouveautés de Pompa sont désormais publiées automatiquement sur la page de présentation JawlaDev.', 'Pompa news is now published automatically on the JawlaDev presentation page.', 'تُنشر مستجدات بومبا الآن تلقائيًا على صفحة العرض الخاصة بجولة ديف.'],
     ['Envoi des e-mails', 'Sending e-mails', 'إرسال البريد الإلكتروني'],
     ['Pompa peut envoyer ses e-mails par la boîte pompa@ de l’hébergeur (envoi authentifié), pour que les invitations arrivent bien.', 'Pompa can send its e-mails through the pompa@ mailbox of the host (authenticated sending), so that invitations arrive reliably.', 'يمكن لبومبا إرسال رسائله عبر صندوق pompa@ لدى الاستضافة (إرسال موثّق) لتصل الدعوات بشكل موثوق.'],
     ['E-mails', 'E-mails', 'البريد الإلكتروني'],

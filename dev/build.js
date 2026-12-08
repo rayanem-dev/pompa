@@ -36,6 +36,9 @@ const phpDir = path.join(dist, 'php'); (function copier(a, b) { fs.mkdirSync(b, 
 (function copier(a, b) { fs.mkdirSync(b, { recursive: true }); fs.readdirSync(a).forEach((f) => { const s2 = path.join(a, f); const d = path.join(b, f); if (fs.statSync(s2).isDirectory()) copier(s2, d); else fs.copyFileSync(s2, d); }); })(path.join(racine, 'php', 'inc'), path.join(phpDir, 'inc'));
 fs.copyFileSync(path.join(racine, 'php', 'inc', '.htaccess'), path.join(phpDir, 'inc', '.htaccess'));
 fs.writeFileSync(path.join(phpDir, 'config.js'), "// Généré par dev/build.js : version PHP, l'API est api.php (même dossier que le site).\nwindow.POMPA = { api: 'api.php' };\n");
+// Notes de version publiques (lues par la vitrine) : générées à partir du journal des versions, à la racine du site.
+const nouveautes = JSON.stringify(require('./gen-nouveautes').generer(), null, 1) + '\n';
+fs.writeFileSync(path.join(phpDir, 'nouveautes.json'), nouveautes); fs.writeFileSync(path.join(dist, 'site', 'nouveautes.json'), nouveautes);
 // Contrat avec la vitrine jawladev.com : l'icône 512 à la racine du site publié (lue par https://jawladev.com).
 fs.copyFileSync(path.join(racine, 'web', 'icons', 'icon-512.png'), path.join(phpDir, 'icon-512.png'));
 console.log('dist/appsscript : ' + fs.readdirSync(as).length + ' fichiers · dist/php : ' + fs.readdirSync(phpDir).length + ' éléments · dist/site : API ' + (api || '(non définie : /api)'));

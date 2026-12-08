@@ -64,3 +64,11 @@ test('les messages d\'erreur et les fonctions exposées de la version PHP sont c
   const i18n = fs.readFileSync(path.join(racine, 'web', 'i18n.js'), 'utf8'); // messages propres à la version PHP (API d'administration JawlaDev) : acceptés s'ils sont traduits
   const hors = [...phpAll].filter((m) => !jsAll.has(m) && !i18n.includes("'" + m.replace(/'/g, "\\'") + "'")); assert.deepStrictEqual(hors, [], 'messages PHP absents du serveur Apps Script (donc non traduits)');
 });
+
+test('nouveautes.json (vitrine) : même version que version.json, trois langues, aucun détail technique', () => {
+  const { generer } = require('../dev/gen-nouveautes'); const d = generer(); const v = JSON.parse(fs.readFileSync(path.join(racine, 'web', 'version.json'), 'utf8')).version;
+  assert.strictEqual(d.versions[0].version, v); assert.ok(d.versions.length >= 1 && d.versions.length <= 20);
+  d.versions.forEach((x) => { assert.match(x.date, /^\d{4}-\d\d-\d\d$/); assert.ok(x.fr.length && x.fr.length === x.en.length && x.fr.length === x.ar.length, x.version); assert.ok([...x.fr, ...x.en, ...x.ar].every((p) => p.length > 5)); });
+  assert.doesNotMatch(JSON.stringify(d), /sécurité|security|administration|base de données|database|SMTP|\bAPI\b|serveur d.envoi|Apps Script|GitHub|éditeur|publisher|الناشر/i, 'aucun détail technique ni interne');
+  assert.ok(fs.readFileSync(path.join(racine, 'php', '.htaccess'), 'utf8').includes('nouveautes\\.json'), 'nouveautes.json sans cache dans .htaccess');
+});

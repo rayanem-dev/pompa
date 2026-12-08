@@ -6,13 +6,14 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.3.2', 'date' => '2026-12-05', 'titre' => 'Envoi des e-mails', 'points' => ['Pompa peut envoyer ses e-mails par la boîte pompa@ de l’hébergeur (envoi authentifié), pour que les invitations arrivent bien.']],
-    ['v' => '1.3.1', 'date' => '2026-12-05', 'titre' => 'E-mails', 'points' => ['Les e-mails de Pompa (invitations, accès créés) partent maintenant de l’adresse pompa@ du domaine, mieux acceptée par les messageries.']],
-    ['v' => '1.3.0', 'date' => '2026-12-05', 'titre' => 'Actions JawlaDev', 'points' => ['JawlaDev peut aussi créer une station d’essai (avec invitation par e-mail pour choisir le mot de passe) et prolonger, suspendre, réactiver ou convertir une licence.']],
-    ['v' => '1.2.0', 'date' => '2026-12-05', 'titre' => 'Administration JawlaDev', 'points' => ['Une route d’administration en lecture seule, protégée par une clé secrète, permet à JawlaDev de consulter la liste des stations clientes et de leurs licences.']],
-    ['v' => '1.1.4', 'date' => '2026-11-26', 'titre' => 'Sécurité du serveur', 'points' => ['Le serveur envoie les en-têtes de protection (HTTPS obligatoire, politique de contenu, anti-intégration dans d’autres sites) et laisse la vitrine JawlaDev lire la version.']],
-    ['v' => '1.1.3', 'date' => '2026-11-25', 'titre' => 'Parcours de test', 'points' => ['L’identifiant « demo » est accepté dans le formulaire de connexion ; l’icône de l’application est à la racine du site ; toutes les pages sont traduites en anglais et en arabe (connexions, nouveautés, licence).']],
-    ['v' => '1.1.2', 'date' => '2026-11-25', 'titre' => 'Sécurité', 'points' => ['Le site fonctionne avec la politique de sécurité du serveur : les petits scripts de la page d’accueil sont dans des fichiers séparés.']],
+$CHANGELOG = [['v' => '1.3.3', 'date' => '2026-12-08', 'titre' => 'Nouveautés publiées', 'points' => ['Les nouveautés de Pompa sont désormais publiées automatiquement sur la page de présentation JawlaDev.']],
+    ['v' => '1.3.2', 'date' => '2026-12-05', 'titre' => 'Envoi des e-mails', 'points' => ['~ Pompa peut envoyer ses e-mails par la boîte pompa@ de l’hébergeur (envoi authentifié), pour que les invitations arrivent bien.']],
+    ['v' => '1.3.1', 'date' => '2026-12-05', 'titre' => 'E-mails', 'points' => ['~ Les e-mails de Pompa (invitations, accès créés) partent maintenant de l’adresse pompa@ du domaine, mieux acceptée par les messageries.']],
+    ['v' => '1.3.0', 'date' => '2026-12-05', 'titre' => 'Actions JawlaDev', 'points' => ['~ JawlaDev peut aussi créer une station d’essai (avec invitation par e-mail pour choisir le mot de passe) et prolonger, suspendre, réactiver ou convertir une licence.']],
+    ['v' => '1.2.0', 'date' => '2026-12-05', 'titre' => 'Administration JawlaDev', 'points' => ['~ Une route d’administration en lecture seule, protégée par une clé secrète, permet à JawlaDev de consulter la liste des stations clientes et de leurs licences.']],
+    ['v' => '1.1.4', 'date' => '2026-11-26', 'titre' => 'Sécurité du serveur', 'points' => ['~ Le serveur envoie les en-têtes de protection (HTTPS obligatoire, politique de contenu, anti-intégration dans d’autres sites) et laisse la vitrine JawlaDev lire la version.']],
+    ['v' => '1.1.3', 'date' => '2026-11-25', 'titre' => 'Parcours de test', 'points' => ['~ L’identifiant « demo » est accepté dans le formulaire de connexion ; l’icône de l’application est à la racine du site ; toutes les pages sont traduites en anglais et en arabe (connexions, nouveautés, licence).']],
+    ['v' => '1.1.2', 'date' => '2026-11-25', 'titre' => 'Sécurité', 'points' => ['~ Le site fonctionne avec la politique de sécurité du serveur : les petits scripts de la page d’accueil sont dans des fichiers séparés.']],
     ['v' => '1.1.1', 'date' => '2026-11-23', 'titre' => 'GPL', 'points' => ['Le carburant « Essence super » est remplacé par le GPL (gaz de pétrole liquéfié) dans les modèles de station ; gasoil et essence sans plomb restent.']],
     ['v' => '1.1.0', 'date' => '2026-11-23', 'titre' => 'Démonstration', 'points' => ['Démonstration en un clic : le bouton « Essayer la démo » (ou l’identifiant demo, mot de passe demo) ouvre une station fictive aux données de la semaine, refaite chaque jour.']],
     ['v' => '1.0.5', 'date' => '2026-11-23', 'titre' => 'Bouton Installer', 'points' => ['Le bouton « Installer » s’affiche de nouveau : l’annonce du navigateur n’est plus manquée quand la page se charge vite.']],
@@ -35,7 +36,7 @@ function changelogView(string $mode): array {
     global $CHANGELOG; $out = [];
     foreach ($CHANGELOG as $v) {
         $pts = [];
-        foreach ($v['points'] as $p) { if (strpos($p, '§ ') === 0) { if ($mode !== 'proprio') continue; } elseif (strpos($p, '# ') === 0) { if ($mode !== 'proprio' && $mode !== 'staff') continue; } $pts[] = preg_replace('/^[§#] /u', '', $p); }
+        foreach ($v['points'] as $p) { if (strpos($p, '§ ') === 0) { if ($mode !== 'proprio') continue; } elseif (strpos($p, '# ') === 0) { if ($mode !== 'proprio' && $mode !== 'staff') continue; } $pts[] = preg_replace('/^[§#~] /u', '', $p); }
         if ($pts) $out[] = ['v' => $v['v'], 'date' => $v['date'], 'titre' => $v['titre'], 'points' => $pts];
     }
     return $out;

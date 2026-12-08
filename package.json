@@ -1,6 +1,6 @@
 {
   "name": "pompa",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "private": true,
   "description": "Pompa — gestion de station-service : postes des pompistes, cuves, livraisons, stock, multi-stations. PWA + Google Apps Script (ou PHP/MySQL).",
   "scripts": {
