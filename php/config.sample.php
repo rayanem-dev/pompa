@@ -16,5 +16,7 @@ return [
     // 'smtp' => ['host' => 'mail.jawladev.com', 'port' => 465, 'secure' => 'ssl', 'user' => 'pompa@jawladev.com', 'pass' => 'mot de passe de la boîte'], // secure : ssl (465) ou tls (587)
     // API d'administration JawlaDev (lecture seule) : de préférence la variable d'environnement JAWLA_ADMIN_KEY de l'hébergement (32 caractères au moins, openssl rand -base64 48) ; à défaut, la clé ici, dans config.php sur le serveur seulement (jamais dans le dépôt).
     // 'jawla_admin_key' => '',
+    // Sauvegardes chiffrées (console JawlaDev, chaque nuit) : adresse publique du site, dossier de données HORS du site (sinon « data » dans le dossier du site, fermé par .htaccess) et clé de chiffrement (32 caractères au moins, ou variable POMPA_BACKUP_KEY ; sans clé, une clé est générée dans le dossier de données : la conserver avec les sauvegardes).
+    // 'base_url' => 'https://pompa.jawladev.com', 'data_dir' => '/home/utilisateur/pompa-data', 'backup_key' => '',
     'debug' => false,                     // true : affiche le détail des erreurs internes (jamais en production)
 ];

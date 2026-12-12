@@ -103,7 +103,40 @@ function ReglagesPage() {
   return h('div', { class: 'stack' }, nonConfig() ? h('section', { class: 'card stack' }, h('h2', null, '🚀 ' + tr('Modèle de station')), ModeleChoix()) : null,
     h('section', { class: 'card stack' }, h('h2', null, '⛽ ' + tr('Ma station')), h('div', { class: 'row' }, field('Nom de la station', nom, 'grow2'), field('Icône', emo, 'auto'), field('Devise', dev)), h('div', { class: 'row' }, field('Adresse', adr, 'grow2'), field('Téléphone', tel), field('NIF / RC', nif))),
     h('section', { class: 'card stack' }, h('h2', null, '🎯 ' + tr('Contrôles et alertes')), h('div', { class: 'row' }, field('Écart de caisse toléré par poste', tc), field('Écart de cuve toléré (litres)', tu), field('Alerte stock bas (par défaut)', seuil)), h('label', { class: 'inline' }, sn, tr('Autoriser la vente au comptoir sans stock'))),
-    box, btn, cfg, h('section', { class: 'card' }, h('h2', null, '🏷️ ' + tr('Version')), ver));
+    box, btn, cfg, S.me.code && S.me.code !== 'ADMIN' && S.me.code !== 'DEMO' ? SauvegardesCard() : null, h('section', { class: 'card' }, h('h2', null, '🏷️ ' + tr('Version')), ver));
+}
+/** Sauvegardes de la station : les copies de chaque nuit sont programmées par JawlaDev ; ici, voir la liste, en faire une, la télécharger ou restaurer. */
+function SauvegardesCard() {
+  var corps = h('div', { class: 'stack' }); var box = msgBox();
+  var typeNom = { auto: 'Automatique', manuelle: 'Manuelle', avant_restauration: 'Avant une restauration' };
+  var taille = function (n) { return n >= 1048576 ? nf(n / 1048576, 1) + ' Mo' : nf(Math.max(1, n / 1024), 0) + ' Ko'; };
+  function telecharger(b) {
+    call('sauvegardeTelecharger', b.id).then(function (f) {
+      var bin = atob(f.base64); var oct = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) oct[i] = bin.charCodeAt(i);
+      var a = h('a', { href: URL.createObjectURL(new Blob([oct], { type: 'application/octet-stream' })), download: f.nom }); document.body.append(a); a.click(); setTimeout(function () { a.remove(); }, 1000);
+    }).catch(function (e) { toast(e.message); });
+  }
+  function restaurer(b, nomStation) {
+    var m; var mb = msgBox(); var conf = h('input', { required: true, autocomplete: 'off' }); var btn = h('button', { class: 'danger solid', type: 'submit' }, tr('Restaurer'));
+    m = modal('Restaurer cette sauvegarde', h('form', { class: 'stack', onsubmit: function (e) { e.preventDefault();
+      act(btn, mb, function () { return call('sauvegardeRestaurer', b.id, conf.value); }).then(function (r) { if (r) { m.close(); toast('Sauvegarde restaurée'); draw(); } }); } },
+      h('p', null, tr('Les données de la station seront remplacées par celles du')+ ' ' + frDateTime(b.date) + '. ' + tr('Une sauvegarde de l’état actuel est faite juste avant.')),
+      field('Retapez le nom de la station pour confirmer', conf), h('p', { class: 'muted' }, nomStation), mb, h('div', { class: 'foot' }, btn)));
+  }
+  function draw() {
+    call('sauvegardesEtat').then(function (e) {
+      var l = e.liste.length ? e.liste.map(function (b) {
+        return h('div', { class: 'item' }, h('span', { class: 'ico' }, b.type === 'auto' ? '🌙' : '💾'), h('div', { class: 'main' }, h('b', null, frDateTime(b.date)), h('small', null, tr(typeNom[b.type] || b.type) + ' · ' + taille(b.taille))),
+          h('button', { class: 'sm', type: 'button', onclick: function () { telecharger(b); } }, tr('Télécharger')), h('button', { class: 'sm danger', type: 'button', onclick: function () { restaurer(b, e.station); } }, tr('Restaurer')));
+      }) : [h('p', { class: 'muted' }, tr('Aucune sauvegarde pour le moment.'))];
+      corps.replaceChildren.apply(corps, l);
+    }).catch(function (e) { corps.replaceChildren(h('p', { class: 'msg err' }, tr(e.message))); });
+  }
+  var btn = h('button', { class: 'sm primary', type: 'button' }, tr('Sauvegarder maintenant'));
+  btn.onclick = function () { act(btn, box, function () { return call('sauvegardeCreer'); }).then(function (r) { if (r) { toast('Sauvegarde faite'); draw(); } }); };
+  draw();
+  return h('section', { class: 'card stack' }, h('div', { class: 'bar' }, h('h2', { class: 'grow' }, '💾 ' + tr('Sauvegardes')), btn),
+    h('p', { class: 'muted' }, tr('Une copie chiffrée de votre station est faite chaque nuit. Vous pouvez en faire une à tout moment, la télécharger ou revenir à une date précise.')), box, corps);
 }
 function simpleNomBox(titre, cur, save, done) {
   var m; var box = msgBox(); var nm = h('input', { value: cur ? cur.nom : '', required: true }); var btn = h('button', { class: 'primary', type: 'submit' }, tr('Enregistrer'));

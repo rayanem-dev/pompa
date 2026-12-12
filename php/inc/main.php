@@ -6,7 +6,8 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.3.4', 'date' => '2026-12-12', 'titre' => 'Installation', 'points' => ['Une bande « Installer » reste affichée en haut de l’écran tant que l’application n’est pas installée, avec la marche à suivre si le navigateur ne propose rien.']],
+$CHANGELOG = [['v' => '1.4.0', 'date' => '2026-12-12', 'titre' => 'Sauvegardes', 'points' => ['Une copie chiffrée de chaque station est faite chaque nuit ; l’administrateur de la station peut en faire une à tout moment, la télécharger ou restaurer sa station à une date précise.', '~ API d’administration : routes signées de sauvegarde et de restauration (liste, sauvegarde, lien de téléchargement à usage unique, restauration d’une station), format commun JawlaDev ; une restauration ne peut jamais viser une autre station.']],
+['v' => '1.3.4', 'date' => '2026-12-12', 'titre' => 'Installation', 'points' => ['Une bande « Installer » reste affichée en haut de l’écran tant que l’application n’est pas installée, avec la marche à suivre si le navigateur ne propose rien.']],
     ['v' => '1.3.3', 'date' => '2026-12-08', 'titre' => 'Nouveautés publiées', 'points' => ['Les nouveautés de Pompa sont désormais publiées automatiquement sur la page de présentation JawlaDev.']],
     ['v' => '1.3.2', 'date' => '2026-12-05', 'titre' => 'Envoi des e-mails', 'points' => ['~ Pompa peut envoyer ses e-mails par la boîte pompa@ de l’hébergeur (envoi authentifié), pour que les invitations arrivent bien.']],
     ['v' => '1.3.1', 'date' => '2026-12-05', 'titre' => 'E-mails', 'points' => ['~ Les e-mails de Pompa (invitations, accès créés) partent maintenant de l’adresse pompa@ du domaine, mieux acceptée par les messageries.']],
@@ -41,6 +42,21 @@ function changelogView(string $mode): array {
         if ($pts) $out[] = ['v' => $v['v'], 'date' => $v['date'], 'titre' => $v['titre'], 'points' => $pts];
     }
     return $out;
+}
+/** Exécute $f($codeStation) pour la station de la session ; les erreurs du cœur deviennent des messages traduits. Réservé aux stations clientes (ni démonstration, ni espace de l'éditeur : la console s'en charge). */
+function sauvegardeStation_(callable $f) {
+    $c = Store::tenantCode(); if ($c === '' || $c === Cfg::CODE_EDITEUR || $c === Demo::CODE) throw httpErr_('Les sauvegardes ne sont pas disponibles dans cet espace');
+    try { Sauvegardes::hote(new SauvegardesHotePompa()); return $f($c); }
+    catch (SauvegardesErreur $e) {
+        $m = ['INTROUVABLE' => 'Sauvegarde introuvable', 'ESPACE' => 'Cette sauvegarde n\'appartient pas à cette station : restauration refusée', 'CONFIRMATION' => 'Confirmation incorrecte : retapez le nom de la station',
+            'ALTEREE' => 'Sauvegarde altérée : restauration refusée', 'SCHEMA' => 'Sauvegarde faite par une version plus récente de l\'application : mettez-la à jour avant de la restaurer', 'FORBIDDEN' => 'Accès refusé : ce profil n\'a pas ce droit'][$e->errCode] ?? null;
+        if ($m === null) error_log('pompa sauvegardes : ' . $e->getMessage());
+        throw httpErr_($m ?? 'Sauvegarde impossible : réessayez dans un instant');
+    }
+}
+function sauvegardeEtat_(string $code): array {
+    $liste = array_map(fn($m) => ['id' => $m['id'], 'date' => $m['date'], 'taille' => $m['taille'], 'type' => $m['type'], 'garde' => $m['garde']], Sauvegardes::lister($code));
+    $nom = Sauvegardes::espaces()[$code]['nom'] ?? $code; return ['liste' => $liste, 'station' => $nom];
 }
 function me_(array $u): array { $p = Params::get(); return ['user' => Agents::publicAgent($u), 'code' => Store::tenantCode(), 'owner' => Tenants::isOwner($u), 'canSetup' => $u['role'] === 'admin', 'version' => Cfg::VERSION, 'params' => ['prestataire' => $p['prestataire_nom']] + $p, 'config' => Station::configuration()]; }
 function agentsView_(array $list): array { return array_map(fn($a) => ['id' => $a['id'], 'nom' => $a['nom'], 'email' => $a['email'], 'role' => $a['role'], 'contrat' => $a['contrat'], 'tel' => $a['tel'], 'actif' => $a['actif'] === '1', 'cree_le' => $a['cree_le']], $list); }
@@ -106,6 +122,10 @@ function handlers(): array {
         'paramsSave' => $H(['admin'], fn($u, $a) => Params::save($u, $a[0] ?? null), true), 'modeles' => $H(['admin'], fn($u, $a) => Setup::modeles()), 'modeleAppliquer' => $H(['admin'], fn($u, $a) => Setup::appliquerModele($u, $a[0] ?? '', bool_($a[1] ?? false)), true),
         'changelogMoi' => $H(['agent', 'chef', 'admin', 'client'], fn($u, $a) => ['version' => Cfg::VERSION, 'copyright' => Cfg::COPYRIGHT, 'versions' => changelogView(Tenants::isOwner($u) ? 'proprio' : (($u['role'] === 'admin' || $u['role'] === 'chef') ? 'staff' : 'tous'))]),
         'connexions' => $H(['admin'], function ($u, $a) { $out = ['maintenant' => gmdate('Y-m-d\TH:i:s') . '.000Z']; if (Tenants::isOwner($u)) { $out['entreprises'] = Tenants::activityAll($u); $out['journal'] = Auth::journal(); } else $out['gens'] = Auth::activity(); return $out; }),
+        // Sauvegardes de SA station (règle commune JawlaDev : cœur sauvegardes.php) ; la console JawlaDev programme les sauvegardes de chaque nuit, ici : aperçu, sauvegarde manuelle, téléchargement, restauration.
+        'sauvegardesEtat' => $H(['admin'], fn($u, $a) => sauvegardeStation_(fn($c) => sauvegardeEtat_($c))), 'sauvegardeCreer' => $H(['admin'], fn($u, $a) => sauvegardeStation_(function ($c) use ($u) { Sauvegardes::creer($c, 'manuelle', (string)$u['nom']); return sauvegardeEtat_($c); })),
+        'sauvegardeTelecharger' => $H(['admin'], fn($u, $a) => sauvegardeStation_(fn($c) => Sauvegardes::fichier((string)($a[0] ?? ''), $c))),
+        'sauvegardeRestaurer' => $H(['admin'], fn($u, $a) => sauvegardeStation_(fn($c) => Sauvegardes::restaurer((string)($a[0] ?? ''), $c, (string)($a[1] ?? ''), (string)$u['nom']))),
         'clients' => $H(['admin'], fn($u, $a) => Tenants::clients($u)), 'clientCreate' => $H(['admin'], fn($u, $a) => Tenants::create($u, $a[0] ?? []), true),
         'prospects' => $H(['admin'], fn($u, $a) => Prospects::list_($u)), 'prospectUpdate' => $H(['admin'], fn($u, $a) => Prospects::update($u, $a[0] ?? '', $a[1] ?? []), true), 'prospectConvertir' => $H(['admin'], fn($u, $a) => Prospects::convertir($u, $a[0] ?? '', $a[1] ?? []), true),
         'clientAcces' => $H(['admin'], fn($u, $a) => Tenants::access($u, $a[0] ?? '', $a[1] ?? null)), 'clientUtilisateurs' => $H(['admin'], fn($u, $a) => Tenants::users($u, $a[0] ?? '')), 'clientAdmins' => $H(['admin'], fn($u, $a) => Tenants::admins($u, $a[0] ?? '')),

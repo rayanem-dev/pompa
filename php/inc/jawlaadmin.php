@@ -29,7 +29,9 @@ class JawlaAdmin {
         if ($n >= (!empty(Cfg::$conf['testing']) && getenv('JAWLA_ADMIN_LIMITE') ? (int)getenv('JAWLA_ADMIN_LIMITE') : self::LIMITE_PAR_MINUTE)) { self::journal('429'); return [429, null]; }
         Cache::put($kc, (string)($n + 1), 120);
         $chemin = rtrim((string)($r['chemin'] ?? ''), '/'); $methode = (string)($r['methode'] ?? '');
-        $routes = ['/jawla-admin/v1/clients' => ['clients', 'GET'], '/jawla-admin/v1/ping' => ['ping', 'GET'], '/jawla-admin/v1/evaluation' => ['evaluation', 'POST'], '/jawla-admin/v1/licence' => ['licence', 'POST']];
+        $routes = ['/jawla-admin/v1/clients' => ['clients', 'GET'], '/jawla-admin/v1/ping' => ['ping', 'GET'], '/jawla-admin/v1/evaluation' => ['evaluation', 'POST'], '/jawla-admin/v1/licence' => ['licence', 'POST'],
+            '/jawla-admin/v1/sauvegardes' => ['sauvegardes', 'GET'], '/jawla-admin/v1/sauvegarde' => ['sauvegarde', 'POST'], '/jawla-admin/v1/restauration' => ['restauration', 'POST']];
+        $idSauv = ''; if (preg_match('#^/jawla-admin/v1/sauvegardes/(S\d{14}[a-f0-9]{8})/fichier$#', $chemin, $mf)) { $idSauv = $mf[1]; $routes[$chemin] = ['fichier', 'GET']; }
         $route = $routes[$chemin][0] ?? ''; $t = (string)($r['heure'] ?? ''); $nonce = (string)($r['nonce'] ?? ''); $sig = (string)($r['sig'] ?? '');
         if (empty($r['https']) || $route === '' || $methode !== $routes[$chemin][1] || !preg_match('/^\d{1,12}$/', $t) || abs((int)Clock::now() - (int)$t) > self::TOLERANCE || !preg_match('/^[a-f0-9]{16,64}$/', $nonce)
             || !hash_equals(self::signature($cle, $methode, (string)$r['chemin'], $t, $nonce, (string)($r['corps'] ?? '')), $sig)) { self::journal('401'); return [401, null]; }
@@ -38,7 +40,44 @@ class JawlaAdmin {
         $tete = ['api' => 1, 'app' => 'pompa', 'version' => Cfg::VERSION];
         if ($route === 'ping') { self::journal('200 ping'); return [200, $tete]; }
         if ($route === 'clients') { $clients = self::clients(); self::journal('200 clients ' . count($clients)); return [200, $tete + ['generated' => gmdate('Y-m-d\TH:i:s\Z', (int)Clock::now()), 'clients' => $clients]]; }
+        if ($route === 'sauvegardes') return self::sauvegardes($tete);
+        if ($route === 'fichier') return self::fichierSauvegarde($idSauv);
         return self::action($route, (string)($r['idem'] ?? ''), (string)($r['corps'] ?? ''));
+    }
+    // ----- sauvegardes multisites (règle commune JawlaDev : cœur sauvegardes.php, adaptateur sauvegardes-hote.php) -----
+    private static function hoteSauvegardes(): void { Sauvegardes::hote(new SauvegardesHotePompa()); }
+    private static function sauvegardes(array $tete): array {
+        try { self::hoteSauvegardes(); $rep = $tete + ['sauvegardes' => Sauvegardes::lister(), 'derniere_ok' => Sauvegardes::derniereOk(), 'prochaine' => Sauvegardes::prochaine()]; }
+        catch (Throwable $e) { error_log('jawla-admin sauvegardes : ' . $e->getMessage()); self::journal('500 sauvegardes'); return [500, null]; }
+        self::journal('200 sauvegardes'); return [200, $rep];
+    }
+    private static function fichierSauvegarde(string $id): array {
+        try { self::hoteSauvegardes(); $rep = ['ok' => true] + Sauvegardes::lienFichier($id, (int)Clock::now()); }
+        catch (SauvegardesErreur $e) { $h = $e->errCode === 'INTROUVABLE' ? 404 : 400; self::journal($h . ' fichier'); return self::refus($h, strtolower($e->errCode ?: 'erreur')); }
+        catch (Throwable $e) { error_log('jawla-admin fichier : ' . $e->getMessage()); self::journal('500 fichier'); return [500, null]; }
+        self::journal('200 fichier'); return [200, $rep];
+    }
+    /** Lien de téléchargement à usage unique (non signé : le jeton de 5 minutes fait foi) ; renvoie null si inconnu, expiré ou déjà utilisé. */
+    public static function telechargement(string $jeton): ?array { self::hoteSauvegardes(); return Sauvegardes::fichierParJeton($jeton, (int)Clock::now()); }
+    /** POST /sauvegarde {espace|"tous", type?}. */
+    private static function sauvegarde(array $b): array {
+        $esp = trim((string)($b['espace'] ?? '')); $type = (string)($b['type'] ?? 'auto');
+        if ($esp === '' || !in_array($type, ['auto', 'manuelle'], true)) throw new JawlaRefus('corps', 400);
+        self::hoteSauvegardes(); $tous = strtolower($esp) === 'tous'; $cibles = $tous ? array_keys(Sauvegardes::espaces()) : [strtoupper($esp)];
+        if (!$tous && !isset(Sauvegardes::espaces()[$cibles[0]])) throw new JawlaRefus('espace', 404);
+        $faites = []; $echecs = [];
+        foreach ($cibles as $c) { try { $faites[] = Sauvegardes::creer($c, $type, 'console'); } catch (Throwable $e) { error_log('jawla-admin sauvegarde ' . $c . ' : ' . $e->getMessage()); $echecs[] = ['espace' => $c, 'err' => 'echec']; } }
+        if (!$faites) throw new JawlaRefus('echec', 500);
+        return ['sauvegarde', $tous ? 'tous' : $cibles[0], ['ok' => true, 'sauvegardes' => $faites, 'echecs' => $echecs]];
+    }
+    /** POST /restauration {id, espace, confirme} : un seul espace ; refus si le fichier n'appartient pas à l'espace cible. */
+    private static function restauration(array $b): array {
+        $id = (string)($b['id'] ?? ''); $esp = strtoupper(trim((string)($b['espace'] ?? ''))); $conf = (string)($b['confirme'] ?? '');
+        if ($id === '' || $esp === '' || $esp === 'TOUS' || $conf === '') throw new JawlaRefus('corps', 400);
+        self::hoteSauvegardes();
+        try { $r = Sauvegardes::restaurer($id, $esp, $conf, 'console'); }
+        catch (SauvegardesErreur $e) { throw new JawlaRefus(strtolower($e->errCode ?: 'erreur'), ['INTROUVABLE' => 404, 'ESPACE' => 409, 'ALTEREE' => 409, 'CONFIRMATION' => 400, 'SCHEMA' => 422][$e->errCode] ?? 400); }
+        return ['restauration', $esp, ['ok' => true, 'restauration' => ['espace' => $esp, 'id' => $id] + $r]];
     }
     private static function refus(int $code, string $err): array { return [$code, ['ok' => false, 'err' => $err]]; }
     private static function journalAction(string $action, string $client, string $idem, string $resultat): void {
@@ -55,7 +94,7 @@ class JawlaAdmin {
         $gard = [Store::tenantCode(), Store::tenantId()];
         try {
             Store::setTenant('', '');
-            [$act, $client, $rep] = $route === 'evaluation' ? self::evaluation($b) : self::licence($b);
+            [$act, $client, $rep] = $route === 'evaluation' ? self::evaluation($b) : ($route === 'licence' ? self::licence($b) : ($route === 'sauvegarde' ? self::sauvegarde($b) : self::restauration($b)));
             Cache::put($ki, json_encode($rep, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION), 30 * 86400);
             self::journalAction($act, $client, $idem, '200'); return [200, $rep];
         } catch (JawlaRefus $e) { self::journalAction($route . (isset($b['action']) && is_string($b['action']) ? ':' . $b['action'] : ''), is_string($b['id'] ?? null) ? $b['id'] : '', $idem, (string)$e->getCode()); return self::refus($e->getCode(), $e->getMessage());

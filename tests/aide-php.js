@@ -8,7 +8,7 @@ function creer() {
   const my = process.env.POMPA_TEST_MYSQL ? process.env.POMPA_TEST_MYSQL.split('|') : null;
   const db = my ? { dsn: my[0], user: my[1], pass: my[2] } : { dsn: 'sqlite:' + path.join(dossier, 'pompa.sqlite') };
   const prefixe = my ? 'p' + Math.random().toString(36).slice(2, 8) + '_' : 'pompa_';
-  fs.writeFileSync(conf, `<?php return ['db' => ${JSON.stringify(db).replace(/^\{/, '[').replace(/\}$/, ']').replace(/"([a-z]+)":/g, "'$1' => ").replace(/"/g, "'")}, 'prefix' => '${prefixe}', 'testing' => true, 'debug' => true, 'timezone' => 'Africa/Algiers', 'props' => []];\n`);
+  fs.writeFileSync(conf, `<?php return ['db' => ${JSON.stringify(db).replace(/^\{/, '[').replace(/\}$/, ']').replace(/"([a-z]+)":/g, "'$1' => ").replace(/"/g, "'")}, 'prefix' => '${prefixe}', 'testing' => true, 'debug' => true, 'timezone' => 'Africa/Algiers', 'props' => [], 'data_dir' => ${JSON.stringify(path.join(dossier, 'data'))}, 'base_url' => 'https://pompa.jawladev.com'];\n`);
   const env = Object.assign({}, process.env, { POMPA_CONFIG: conf });
   const php = (...args) => { const r = spawnSync('php', [path.join(PHP, 'tests', 'cli.php'), ...args.map(String)], { env, encoding: 'utf8' }); if (r.status !== 0 && !r.stdout) throw new Error('php : ' + r.stderr); try { return JSON.parse(r.stdout); } catch (e) { throw new Error('Réponse PHP illisible : ' + r.stdout + r.stderr); } };
   const init = spawnSync('php', [path.join(PHP, 'tests', 'init.php')], { env, encoding: 'utf8' }); if (init.status !== 0) throw new Error(init.stderr || init.stdout);
