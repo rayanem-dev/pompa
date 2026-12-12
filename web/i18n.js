@@ -495,6 +495,8 @@
     ['Confirmez le mot de passe', 'Confirm the password', 'أكّد كلمة المرور'],
     ['Les deux mots de passe sont différents', 'The two passwords are different', 'كلمتا المرور غير متطابقتين'],
     ['Lien d\'invitation invalide ou expiré', 'Invitation link invalid or expired', 'رابط الدعوة غير صالح أو منتهي الصلاحية'],
+    ['Installation', 'Installation', 'التثبيت'],
+    ['Une bande « Installer » reste affichée en haut de l’écran tant que l’application n’est pas installée, avec la marche à suivre si le navigateur ne propose rien.', 'An “Install” banner stays at the top of the screen until the app is installed, with the steps to follow if the browser offers nothing.', 'يبقى شريط «تثبيت» في أعلى الشاشة ما دام التطبيق غير مثبّت، مع الخطوات المتّبعة إذا لم يقترح المتصفح شيئًا.'],
     ['Nouveautés publiées', 'News published', 'نشر المستجدات'],
     ['Les nouveautés de Pompa sont désormais publiées automatiquement sur la page de présentation JawlaDev.', 'Pompa news is now published automatically on the JawlaDev presentation page.', 'تُنشر مستجدات بومبا الآن تلقائيًا على صفحة العرض الخاصة بجولة ديف.'],
     ['Envoi des e-mails', 'Sending e-mails', 'إرسال البريد الإلكتروني'],

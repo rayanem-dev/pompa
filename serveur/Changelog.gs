@@ -3,6 +3,7 @@
  * Public (page d'accueil, pompistes) : points sans marqueur ; gérant : sans « § » ; éditeur : tout (marqueurs retirés).
  */
 var CHANGELOG = [
+  { v: '1.3.4', date: '2026-12-12', titre: 'Installation', points: ['Une bande « Installer » reste affichée en haut de l’écran tant que l’application n’est pas installée, avec la marche à suivre si le navigateur ne propose rien.'] },
   { v: '1.3.3', date: '2026-12-08', titre: 'Nouveautés publiées', points: ['Les nouveautés de Pompa sont désormais publiées automatiquement sur la page de présentation JawlaDev.'] },
   { v: '1.3.2', date: '2026-12-05', titre: 'Envoi des e-mails', points: ['~ Pompa peut envoyer ses e-mails par la boîte pompa@ de l’hébergeur (envoi authentifié), pour que les invitations arrivent bien.'] },
   { v: '1.3.1', date: '2026-12-05', titre: 'E-mails', points: ['~ Les e-mails de Pompa (invitations, accès créés) partent maintenant de l’adresse pompa@ du domaine, mieux acceptée par les messageries.'] },
