@@ -48,6 +48,7 @@ class JawlaAdmin {
     private static function hoteSauvegardes(): void { Sauvegardes::hote(new SauvegardesHotePompa()); }
     private static function sauvegardes(array $tete): array {
         try { self::hoteSauvegardes(); $rep = $tete + ['sauvegardes' => Sauvegardes::lister(), 'derniere_ok' => Sauvegardes::derniereOk(), 'prochaine' => Sauvegardes::prochaine()]; }
+        catch (SauvegardesErreur $e) { error_log('jawla-admin sauvegardes : ' . $e->getMessage()); self::journal('500 sauvegardes'); return self::refus(500, strpos($e->getMessage(), 'Dossier de sauvegarde') === 0 ? 'dossier' : 'erreur'); }
         catch (Throwable $e) { error_log('jawla-admin sauvegardes : ' . $e->getMessage()); self::journal('500 sauvegardes'); return [500, null]; }
         self::journal('200 sauvegardes'); return [200, $rep];
     }
@@ -58,7 +59,7 @@ class JawlaAdmin {
         self::journal('200 fichier'); return [200, $rep];
     }
     /** Lien de téléchargement à usage unique (non signé : le jeton de 5 minutes fait foi) ; renvoie null si inconnu, expiré ou déjà utilisé. */
-    public static function telechargement(string $jeton): ?array { self::hoteSauvegardes(); return Sauvegardes::fichierParJeton($jeton, (int)Clock::now()); }
+    public static function telechargement(string $jeton): ?array { try { self::hoteSauvegardes(); return Sauvegardes::fichierParJeton($jeton, (int)Clock::now()); } catch (Throwable $e) { error_log('jawla-admin telechargement : ' . $e->getMessage()); return null; } }
     /** POST /sauvegarde {espace|"tous", type?}. */
     private static function sauvegarde(array $b): array {
         $esp = trim((string)($b['espace'] ?? '')); $type = (string)($b['type'] ?? 'auto');
