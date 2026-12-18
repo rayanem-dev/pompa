@@ -49,7 +49,7 @@ class JawlaAdmin {
     private static function sauvegardes(array $tete): array {
         try { self::hoteSauvegardes(); $rep = $tete + ['sauvegardes' => Sauvegardes::lister(), 'derniere_ok' => Sauvegardes::derniereOk(), 'prochaine' => Sauvegardes::prochaine()]; }
         catch (SauvegardesErreur $e) { error_log('jawla-admin sauvegardes : ' . $e->getMessage()); self::journal('500 sauvegardes'); return self::refus(500, strpos($e->getMessage(), 'Dossier de sauvegarde') === 0 ? 'dossier' : 'erreur'); }
-        catch (Throwable $e) { error_log('jawla-admin sauvegardes : ' . $e->getMessage()); self::journal('500 sauvegardes'); return [500, null]; }
+        catch (Throwable $e) { error_log('jawla-admin sauvegardes : ' . $e->getMessage()); self::journal('500 sauvegardes'); return self::refus(500, 'erreur_' . strtolower(preg_replace('/[^A-Za-z0-9]/', '', get_class($e)))); }
         self::journal('200 sauvegardes'); return [200, $rep];
     }
     private static function fichierSauvegarde(string $id): array {
