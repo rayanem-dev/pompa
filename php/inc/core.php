@@ -46,7 +46,7 @@ class Dates {
 
 /* ---------- Configuration et base de données ---------- */
 class Cfg {
-    const VERSION = '1.4.2';
+    const VERSION = '1.4.3';
     const NOM = 'Pompa';
     const EDITEUR = 'Pompa';
     const COPYRIGHT = '© 2026 JawlaDev — Tous droits réservés';

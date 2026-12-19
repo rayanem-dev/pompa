@@ -4,7 +4,7 @@
   --orange: #F58220; --on-orange: #2A1600; --danger: #C0392B; --danger-soft: #FBE9E7; --warn: #A66A00; --warn-soft: #FFF3D6; --pos: #1F8A57; --info-soft: #E3F0FA;
   --radius: 16px; --shadow: 0 1px 2px rgba(19, 35, 58, .07), 0 6px 18px rgba(19, 35, 58, .07);
   --bdp-accent: var(--accent); --bdp-on-accent: var(--on-accent); --bdp-card: var(--card); --bdp-ink: var(--ink); --bdp-muted: var(--muted); --bdp-line: var(--line);
-  --bi-bg: var(--card); --bi-ink: var(--ink); --bi-line: var(--line); --bi-accent: var(--accent);
+  --bi-main: #1E5AA8; --bi-accent2: #2F7BD8; --bi-bg: var(--card); --bi-ink: var(--ink); --bi-line: var(--line); --bi-accent: var(--accent);
   --blv-card: var(--card); --blv-ink: var(--ink); --blv-muted: var(--muted); --blv-line: var(--line); --blv-ok: var(--pos); --blv-warn: var(--warn);
 }
 :root[data-theme="dark"] {

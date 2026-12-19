@@ -152,7 +152,7 @@ function EssaiCard() {
   var bind = function (k, type2, ph) { var el = h('input', { type: type2 || 'text', placeholder: ph || '' }); el.oninput = function () { f[k] = el.value; }; return el; };
   var sel = h('select', null, h('option', { value: '' }, '—'), MODELES_PUB.map(function (m) { return h('option', { value: tr(m[1]) }, m[0] + ' ' + tr(m[1])); })); sel.onchange = function () { type = sel.value; };
   var msg = h('textarea', { placeholder: tr('Parlez-nous de votre station (facultatif)') }); msg.oninput = function () { f.message = msg.value; };
-  var trap = h('input', { name: 'site', tabindex: '-1', autocomplete: 'off', style: 'position:absolute;left:-9999px', 'aria-hidden': 'true' }); trap.oninput = function () { f.site = trap.value; };
+  var trap = h('input', { name: 'site', tabindex: '-1', autocomplete: 'off', style: 'position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none', 'aria-hidden': 'true' }); trap.oninput = function () { f.site = trap.value; };
   return h('form', { class: 'card auth', id: 'essai', onsubmit: function (e) {
     e.preventDefault(); var o = Object.assign({}, f, { message: (type ? '[' + type + '] ' : '') + f.message });
     act(btn, box, function () { return call('prospect', o); }).then(function (r) { if (r) { box.show('✓ ' + tr('Merci ! Nous vous recontactons très vite.'), true); e.target.reset(); } });
@@ -171,8 +171,8 @@ function montePied() {
     copyrightLien: { texte: 'JawlaDev', href: 'https://jawladev.com/' }, liens: [{ label: 'Confidentialité', href: '#/charte' }], actualiser: function () { S.verCheck = null; boot(); },
     langues: [['fr', 'Français'], ['ar', 'العربية'], ['en', 'English']], langue: devineLangue(), surLangue: function (c) { setLang(c); if (window.BoutonInstaller) BoutonInstaller.maj({ langue: c }); }, cle: 'pompa', t: tr });
   S.lang = BasDePage.langue(); document.documentElement.lang = S.lang; BasDePage.maj({});
-  // Bandeau « Installer » (norme JawlaDev) : toujours visible en haut tant que l'application n'est pas installée ; disparaît en mode standalone ; repli « Menu du navigateur » si le navigateur ne propose rien.
-  BoutonInstaller.monter({ mode: 'bandeau', nom: 'Pompa', icone: 'icons/icon-192.png', langue: S.lang, serviceWorker: 'sw.js', t: tr });
+  // Pastille « Installer » (norme JawlaDev, boutoninstaller 1.2.0) avec l'icône de l'application : toujours visible tant que l'application n'est pas installée ; un clic installe (Chrome / Edge / Android), sinon infobulle de consigne (iPhone, autres navigateurs) ; masquée en mode standalone.
+  BoutonInstaller.monter({ nom: 'Pompa', icone: 'icons/icon-192.png', langue: S.lang, serviceWorker: 'sw.js', t: tr });
   // L'événement « installable » a pu arriver avant que le bouton écoute : on le lui rejoue.
   if (window.__bip) { var bip = window.__bip, rejeu = new Event('beforeinstallprompt'); rejeu.prompt = function () { return bip.prompt(); }; Object.defineProperty(rejeu, 'userChoice', { get: function () { return bip.userChoice; } }); window.dispatchEvent(rejeu); }
 }

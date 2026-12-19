@@ -3,6 +3,7 @@
  * Public (page d'accueil, pompistes) : points sans marqueur ; gérant : sans « § » ; éditeur : tout (marqueurs retirés).
  */
 var CHANGELOG = [
+  { v: '1.4.3', date: '2026-12-19', titre: 'Installation', points: ['La pastille « Installer » affiche maintenant l’icône de l’application et s’installe en un clic ; la page d’accueil en arabe ne se décale plus sur le côté.', '~ boutoninstaller 1.2.0 (pastille) ; le champ anti-robot caché n’est plus placé à -9999px (il élargissait la page en écriture de droite à gauche).'] },
   { v: '1.4.2', date: '2026-12-18', titre: 'Fiabilité', points: ['~ Sauvegardes : une erreur inattendue de la liste renvoie le code « erreur_<type> » (au lieu d’un corps vide) pour faciliter le diagnostic depuis la console.'] },
   { v: '1.4.1', date: '2026-12-12', titre: 'Fiabilité', points: ['~ Sauvegardes : le code d’erreur « dossier » signale un dossier de données non créable (renseigner data_dir dans config.php) ; un lien de téléchargement inconnu répond toujours 404.'] },
   { v: '1.4.0', date: '2026-12-12', titre: 'Sauvegardes', points: ['Une copie chiffrée de chaque station est faite chaque nuit ; l’administrateur de la station peut en faire une à tout moment, la télécharger ou restaurer sa station à une date précise.', '~ API d’administration : routes signées de sauvegarde et de restauration (liste, sauvegarde, lien de téléchargement à usage unique, restauration d’une station), format commun JawlaDev ; une restauration ne peut jamais viser une autre station.'] },
