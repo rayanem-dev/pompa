@@ -64,7 +64,7 @@ class JawlaAdmin {
     private static function sauvegarde(array $b): array {
         $esp = trim((string)($b['espace'] ?? '')); $type = (string)($b['type'] ?? 'auto');
         if ($esp === '' || !in_array($type, ['auto', 'manuelle'], true)) throw new JawlaRefus('corps', 400);
-        self::hoteSauvegardes(); $tous = strtolower($esp) === 'tous'; $cibles = $tous ? array_keys(Sauvegardes::espaces()) : [strtoupper($esp)];
+        self::hoteSauvegardes(); $tous = strtolower($esp) === 'tous'; $cibles = $tous ? array_map('strval', array_keys(Sauvegardes::espaces())) : [strtoupper($esp)];
         if (!$tous && !isset(Sauvegardes::espaces()[$cibles[0]])) throw new JawlaRefus('espace', 404);
         $faites = []; $echecs = [];
         foreach ($cibles as $c) { try { $faites[] = Sauvegardes::creer($c, $type, 'console'); } catch (Throwable $e) { error_log('jawla-admin sauvegarde ' . $c . ' : ' . $e->getMessage()); $echecs[] = ['espace' => $c, 'err' => 'echec']; } }

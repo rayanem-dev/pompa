@@ -169,7 +169,7 @@ function montePied() {
   if (S.footerMounted || !S.info) return; S.footerMounted = true;
   BasDePage.monter({ cible: '#pied', nom: 'Pompa', version: S.info.version, versionLien: '#/nouveautes', comparer: { urlSite: (S.info.shell || '') + 'version.json' }, copyright: S.info.copyright || '© 2026 JawlaDev — Tous droits réservés',
     copyrightLien: { texte: 'JawlaDev', href: 'https://jawladev.com/' }, liens: [{ label: 'Confidentialité', href: '#/charte' }], actualiser: function () { S.verCheck = null; boot(); },
-    langues: [['fr', 'Français'], ['ar', 'العربية'], ['en', 'English']], langue: devineLangue(), surLangue: function (c) { setLang(c); if (window.BoutonInstaller) BoutonInstaller.maj({ langue: c }); }, cle: 'pompa', t: tr });
+    langues: [['fr', 'Français'], ['ar', 'العربية'], ['en', 'English']], langue: devineLangue(), surLangue: function (c) { setLang(c); if (window.BoutonInstaller) BoutonInstaller.maj({ langue: c }); if (window.ThemeDynamique && S.saisonMode) ThemeDynamique.maj({ langue: c }); }, cle: 'pompa', t: tr });
   S.lang = BasDePage.langue(); document.documentElement.lang = S.lang; BasDePage.maj({});
   // Pastille « Installer » (norme JawlaDev, boutoninstaller 1.2.0) avec l'icône de l'application : toujours visible tant que l'application n'est pas installée ; un clic installe (Chrome / Edge / Android), sinon infobulle de consigne (iPhone, autres navigateurs) ; masquée en mode standalone.
   BoutonInstaller.monter({ nom: 'Pompa', icone: 'icons/icon-192.png', langue: S.lang, serviceWorker: 'sw.js', t: tr });
@@ -185,6 +185,13 @@ function render() {
   S.path = path; window.scrollTo(0, 0);
   root.replaceChildren(S.user ? Shell(path) : Public(path));
   document.title = (S.user ? tr(titleFor(path)) + ' · ' : '') + 'Pompa';
+  saison();
+}
+/** Thème saisonnier discret (brique themedynamique, copiée de lib) : accueil et connexion = tout ; écrans de travail connectés = guirlande très discrète, sans neige ni étoiles. */
+function saison() {
+  if (!window.ThemeDynamique) return; var mode = S.user ? 'travail' : 'accueil';
+  if (S.saisonMode === mode) return; if (S.saisonMode) ThemeDynamique.demonter(); S.saisonMode = mode;
+  ThemeDynamique.monter({ langue: S.lang, mode: mode, theme: { a: 'var(--accent)', z: 4 } });
 }
 function setMe(me) { S.me = me; S.user = me.user; S.owner = !!me.owner; S.clientsFetched = false; }
 function boot() {

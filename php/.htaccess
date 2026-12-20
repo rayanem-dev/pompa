@@ -6,6 +6,10 @@ RewriteCond %{HTTPS} off
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# Interrupteur du thème saisonnier : le propriétaire peut poser son propre themedynamique.json sur le serveur (jamais écrasé par le déploiement) ; sinon la valeur par défaut est servie.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^themedynamique\.json$ themedynamique-defaut.json [L]
+
 # Dossier de données (sauvegardes chiffrées) : jamais servi. Mieux : le placer hors du site avec « data_dir » dans config.php.
 RewriteRule ^data(/|$) - [F,L]
 
@@ -16,7 +20,7 @@ RewriteRule ^jawla-admin/v1/telechargement/[a-f0-9]{32}/?$ jawla-admin.php [L,QS
 
 <IfModule mod_headers.c>
   # Toujours relire la page, le service worker, le manifeste et la version.
-  <FilesMatch "^(index\.html|sw\.js|version\.json|manifest\.json|nouveautes\.json)$">
+  <FilesMatch "^(index\.html|sw\.js|version\.json|manifest\.json|nouveautes\.json|themedynamique(-defaut)?\.json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   # La vitrine https://jawladev.com lit la version (et l'icône) de l'application : cette seule origine est autorisée.

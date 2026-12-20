@@ -30,7 +30,7 @@ http.createServer(async (req, res) => {
     else out = app.ctx.doGet({ parameter: Object.fromEntries(url.searchParams) }).text;
     dirty = true; res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(out);
   }
-  let f = path.normalize(path.join(WEB, decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname)));
+  let f = path.normalize(path.join(WEB, decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname === '/themedynamique.json' ? '/themedynamique-defaut.json' : url.pathname)));
   if (!f.startsWith(WEB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('Introuvable'); }
   res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(f).pipe(res);
 }).listen(PORT, () => {
