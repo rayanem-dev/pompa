@@ -3,6 +3,7 @@
  * Public (page d'accueil, pompistes) : points sans marqueur ; gérant : sans « § » ; éditeur : tout (marqueurs retirés).
  */
 var CHANGELOG = [
+  { v: '1.5.3', date: '2026-12-21', titre: 'Installation', points: ['La pastille « Installer » se place toute seule dans un coin libre de l’écran : elle ne recouvre plus ni le titre, ni la langue, ni le thème, ni le bouton d’aide.', '~ boutoninstaller 1.3.0 (options position, decalage, evite).'] },
   { v: '1.5.2', date: '2026-12-20', titre: 'Décor de saison', points: ['Le décor de saison s’enrichit sur les écrans de travail : une courte ligne de vœux et une neige ou des étoiles très légères, sans gêner la saisie.'] },
   { v: '1.5.1', date: '2026-12-20', titre: 'Installation', points: ['Sur téléphone, la pastille « Installer » ne recouvre plus la langue ni le thème : elle a sa propre ligne sous l’en-tête.'] },
   { v: '1.5.0', date: '2026-12-20', titre: 'Décor de saison', points: ['Un décor de saison discret accompagne les fêtes (guirlande en fin d’année, croissant et étoiles pour le Ramadan et l’Aïd, vœux en français, anglais et arabe) ; sur les écrans de travail, seule une fine guirlande reste visible.', '~ themedynamique 1.0.0 (interrupteur themedynamique.json facultatif à la racine, jamais écrasé par le déploiement) ; sauvegardes 3.0.3 (codes de station numériques).'] },

@@ -73,11 +73,6 @@ label.inline { display: flex; align-items: center; gap: 8px; font-weight: 500; c
 .navlink .dot { margin-inline-start: auto; background: var(--orange); color: var(--on-orange); border-radius: 999px; min-width: 22px; padding: 0 6px; text-align: center; font-size: .75rem; font-weight: 800; }
 .navgroup { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 12px 12px 4px; font-weight: 700; }
 .shell-main { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
-/* Emplacement de la pastille « Installer » : flottante sur l'accueil public, dans l'en-tête une fois connecté. */
-.bi-slot.flottante { position: fixed; top: 12px; inset-inline-end: 12px; z-index: 50; }
-.bi-slot.sousentete { display: flex; justify-content: flex-end; padding: 0 14px; }
-.bi-slot.sousentete:has(.bi-pill:not([hidden])) { padding: 8px 14px 0; }
-.bi-slot.dansentete { display: flex; align-items: center; flex: none; }
 .top { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); }
 .top h1 { margin: 0; font-size: 1.2rem; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .top .brand-m { display: none; }
 .who { display: flex; align-items: center; gap: 8px; } .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--orange); color: var(--on-orange); display: grid; place-items: center; font-weight: 800; }

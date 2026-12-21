@@ -172,8 +172,7 @@ function montePied() {
     langues: [['fr', 'Français'], ['ar', 'العربية'], ['en', 'English']], langue: devineLangue(), surLangue: function (c) { setLang(c); if (window.BoutonInstaller) BoutonInstaller.maj({ langue: c }); if (window.ThemeDynamique && S.saisonMode) ThemeDynamique.maj({ langue: c }); }, cle: 'pompa', t: tr });
   S.lang = BasDePage.langue(); document.documentElement.lang = S.lang; BasDePage.maj({});
   // Pastille « Installer » (norme JawlaDev, boutoninstaller 1.2.0) avec l'icône de l'application : toujours visible tant que l'application n'est pas installée ; un clic installe (Chrome / Edge / Android), sinon infobulle de consigne (iPhone, autres navigateurs) ; masquée en mode standalone.
-  S.pastille = h('div', { class: 'bi-slot flottante' }); document.body.append(S.pastille); placePastille(); window.addEventListener('resize', placePastille);
-  BoutonInstaller.monter({ cible: S.pastille, nom: 'Pompa', icone: 'icons/icon-192.png', langue: S.lang, serviceWorker: 'sw.js', t: tr });
+  BoutonInstaller.monter({ nom: 'Pompa', icone: 'icons/icon-192.png', langue: S.lang, serviceWorker: 'sw.js', t: tr, evite: ['.bdp-prefs', '.helpbtn', '.top .who', '.top .entwrap', '.top h1', '.side .brand', '.tabbar'] });
   // L'événement « installable » a pu arriver avant que le bouton écoute : on le lui rejoue.
   if (window.__bip) { var bip = window.__bip, rejeu = new Event('beforeinstallprompt'); rejeu.prompt = function () { return bip.prompt(); }; Object.defineProperty(rejeu, 'userChoice', { get: function () { return bip.userChoice; } }); window.dispatchEvent(rejeu); }
 }
@@ -186,18 +185,10 @@ function render() {
   S.path = path; window.scrollTo(0, 0);
   root.replaceChildren(S.user ? Shell(path) : Public(path));
   document.title = (S.user ? tr(titleFor(path)) + ' · ' : '') + 'Pompa';
-  saison(); placePastille();
-}
-/** La pastille « Installer » vit dans un emplacement qui change de place : dans l'en-tête sur les écrans connectés (elle ne recouvre alors aucune commande), flottante en haut de l'écran sur l'accueil public. */
-function placePastille() {
-  var p = S.pastille; if (!p) return; var top = document.querySelector('header.top');
-  // Mobile connecté : la langue et le thème (bas de page) occupent le haut de l'en-tête ; la pastille a sa propre ligne juste dessous, pour ne jamais masquer une commande.
-  if (top && window.matchMedia('(max-width: 860px)').matches) { p.className = 'bi-slot sousentete'; if (p.previousSibling !== top) top.after(p); }
-  else if (top) { var qui = top.querySelector('.who'); p.className = 'bi-slot dansentete'; if (p.parentNode !== top || p.nextSibling !== qui) top.insertBefore(p, qui); }
-  else if (p.parentNode !== document.body || p.className !== 'bi-slot flottante') { p.className = 'bi-slot flottante'; document.body.append(p); }
+  saison(); if (window.BoutonInstaller) BoutonInstaller.replacer();
 }
 /** Thème saisonnier discret (brique themedynamique, copiée de lib) : accueil et connexion = tout ; écrans de travail connectés = guirlande très discrète, sans neige ni étoiles. */
-function saison() {   // (la pastille suit aussi les changements de taille d'écran : voir placePastille)
+function saison() {   // 
   if (!window.ThemeDynamique) return; var mode = S.user ? 'travail' : 'accueil';
   if (S.saisonMode === mode) return; if (S.saisonMode) ThemeDynamique.demonter(); S.saisonMode = mode;
   ThemeDynamique.monter({ langue: S.lang, mode: mode, theme: { a: 'var(--accent)', z: 4 } });
