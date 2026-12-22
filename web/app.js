@@ -150,7 +150,9 @@ function montePied() {
     langues: [['fr', 'Français'], ['ar', 'العربية'], ['en', 'English']], langue: devineLangue(), surLangue: function (c) { setLang(c); if (window.BoutonInstaller) BoutonInstaller.maj({ langue: c }); if (window.ThemeDynamique && S.saisonMode) ThemeDynamique.maj({ langue: c }); }, cle: 'pompa', t: tr });
   S.lang = BasDePage.langue(); document.documentElement.lang = S.lang; BasDePage.maj({});
   // Pastille « Installer » (norme JawlaDev, boutoninstaller 1.2.0) avec l'icône de l'application : toujours visible tant que l'application n'est pas installée ; un clic installe (Chrome / Edge / Android), sinon infobulle de consigne (iPhone, autres navigateurs) ; masquée en mode standalone.
-  BoutonInstaller.monter({ nom: 'Pompa', icone: 'icons/icon-192.png', langue: S.lang, serviceWorker: 'sw.js', t: tr, evite: ['.bdp-prefs', '.helpbtn', '.top .who', '.top .entwrap', '.top h1', '.side .brand', '.tabbar'] });
+  BoutonInstaller.monter({ nom: 'Pompa', icone: 'icons/icon-192.png', langue: S.lang, serviceWorker: 'sw.js', t: tr, evite: ['.bdp-prefs', '.helpbtn', '.top .who', '.top .entwrap', '.top h1', '.naim-racine', '.side .brand', '.tabbar'] });
+  // Assistant Naïm (brique naim de lib) : aide par questions, lit naim-kb.json publié par Pompa ; il suit la langue et le thème du pied de page.
+  if (window.Naim) Naim.monter({ app: 'pompa' });
   // L'événement « installable » a pu arriver avant que le bouton écoute : on le lui rejoue.
   if (window.__bip) { var bip = window.__bip, rejeu = new Event('beforeinstallprompt'); rejeu.prompt = function () { return bip.prompt(); }; Object.defineProperty(rejeu, 'userChoice', { get: function () { return bip.userChoice; } }); window.dispatchEvent(rejeu); }
 }
