@@ -135,7 +135,7 @@ function LoginCard() {
     });
   } }, h('h2', null, '👋 ' + tr('Connexion')), multi ? field('Code entreprise', code) : null, nom, field('E-mail', mail), field('Mot de passe', pw), box, btn,
     multi ? h('p', { class: 'muted', style: 'margin-top:10px;font-size:.82rem' }, tr('Éditeur : code ADMIN.')) : null,
-    h('p', { class: 'essai-lien' }, tr('Pas encore client ?') + ' ', h('a', { href: 'https://jawladev.com/#pompa' }, tr('Essayer gratuitement'))));
+    h('p', { class: 'essai-lien' }, tr('Pas encore client ?') + ' ', h('a', { href: 'https://jawladev.com/#pompa/essai' }, tr('Essayer gratuitement'))));
 }
 function CharteHtml() {
   return asyncBlock(function () { return call('charte').then(function (c) { return h('section', { class: 'card' }, h('h2', null, tr('Confidentialité')), c.sections.map(function (s) { return h('div', null, h('h3', null, s.titre), h('p', { class: 'muted' }, s.texte)); }), h('p', { class: 'muted' }, tr('Éditeur') + ' : ' + c.editeur)); }); });

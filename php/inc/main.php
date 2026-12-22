@@ -6,7 +6,8 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.5.4', 'date' => '2026-12-22', 'titre' => 'Accueil', 'points' => ['L’accueil ne propose plus que la connexion ; l’essai gratuit se demande sur jawladev.com.']],
+$CHANGELOG = [['v' => '1.5.5', 'date' => '2026-12-22', 'titre' => 'Accueil', 'points' => ['Le lien « Essayer gratuitement » de l’accueil mène directement au formulaire d’essai.']],
+['v' => '1.5.4', 'date' => '2026-12-22', 'titre' => 'Accueil', 'points' => ['L’accueil ne propose plus que la connexion ; l’essai gratuit se demande sur jawladev.com.']],
 ['v' => '1.5.3', 'date' => '2026-12-21', 'titre' => 'Installation', 'points' => ['La pastille « Installer » se place toute seule dans un coin libre de l’écran : elle ne recouvre plus ni le titre, ni la langue, ni le thème, ni le bouton d’aide.', '~ boutoninstaller 1.3.0 (options position, decalage, evite).']],
 ['v' => '1.5.2', 'date' => '2026-12-20', 'titre' => 'Décor de saison', 'points' => ['Le décor de saison s’enrichit sur les écrans de travail : une courte ligne de vœux et une neige ou des étoiles très légères, sans gêner la saisie.']],
 ['v' => '1.5.1', 'date' => '2026-12-20', 'titre' => 'Installation', 'points' => ['Sur téléphone, la pastille « Installer » ne recouvre plus la langue ni le thème : elle a sa propre ligne sous l’en-tête.']],
