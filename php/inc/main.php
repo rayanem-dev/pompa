@@ -6,7 +6,8 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.5.6', 'date' => '2026-12-22', 'titre' => 'Sécurité', 'points' => ['Les demandes d’essai passent uniquement par jawladev.com : l’application ne reçoit plus de demande publique.']],
+$CHANGELOG = [['v' => '1.5.7', 'date' => '2026-12-22', 'titre' => 'Assistant', 'points' => ['~ Pompa publie le contenu de son aide pour l’assistant Naïm de jawladev.com (fichier naim-kb.json généré à partir de l’aide intégrée).']],
+['v' => '1.5.6', 'date' => '2026-12-22', 'titre' => 'Sécurité', 'points' => ['Les demandes d’essai passent uniquement par jawladev.com : l’application ne reçoit plus de demande publique.']],
 ['v' => '1.5.5', 'date' => '2026-12-22', 'titre' => 'Accueil', 'points' => ['Le lien « Essayer gratuitement » de l’accueil mène directement au formulaire d’essai.']],
 ['v' => '1.5.4', 'date' => '2026-12-22', 'titre' => 'Accueil', 'points' => ['L’accueil ne propose plus que la connexion ; l’essai gratuit se demande sur jawladev.com.']],
 ['v' => '1.5.3', 'date' => '2026-12-21', 'titre' => 'Installation', 'points' => ['La pastille « Installer » se place toute seule dans un coin libre de l’écran : elle ne recouvre plus ni le titre, ni la langue, ni le thème, ni le bouton d’aide.', '~ boutoninstaller 1.3.0 (options position, decalage, evite).']],

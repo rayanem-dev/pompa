@@ -72,3 +72,13 @@ test('nouveautes.json (vitrine) : même version que version.json, trois langues,
   assert.doesNotMatch(JSON.stringify(d), /sécurité|security|administration|base de données|database|SMTP|\bAPI\b|serveur d.envoi|Apps Script|GitHub|éditeur|publisher|الناشر/i, 'aucun détail technique ni interne');
   assert.ok(fs.readFileSync(path.join(racine, 'php', '.htaccess'), 'utf8').includes('nouveautes\\.json'), 'nouveautes.json sans cache dans .htaccess');
 });
+
+test('naim-kb.json (assistant Naïm) : généré depuis l\'aide, même version, trois langues, rien d\'interne', () => {
+  const { generer, INTERDIT } = require('../dev/gen-naim-kb'); const d = generer(); const v = JSON.parse(fs.readFileSync(path.join(racine, 'web', 'version.json'), 'utf8')).version;
+  assert.strictEqual(d.schema, 1); assert.strictEqual(d.appli, 'pompa'); assert.strictEqual(d.version, v);
+  assert.ok(d.passages.length > 0 && d.passages.length <= 600 && JSON.stringify(d).length < 400 * 1024);
+  const ids = new Set(d.passages.map((p) => p.id));
+  ids.forEach((id) => assert.deepStrictEqual(d.passages.filter((p) => p.id === id).map((p) => p.langue).sort(), ['ar', 'en', 'fr'], id));
+  d.passages.forEach((p) => { assert.ok(p.titre.length >= 3 && p.titre.length <= 120 && p.texte.length >= 40 && p.texte.length <= 1200, p.id); assert.match(p.url, /^https:\/\/pompa\.jawladev\.com\//); assert.ok(['utilisateur', 'responsable'].includes(p.audience)); assert.doesNotMatch(p.titre + ' ' + p.texte, INTERDIT, p.id); });
+  assert.ok(fs.readFileSync(path.join(racine, 'php', '.htaccess'), 'utf8').includes('naim-kb\\.json'), 'naim-kb.json sans cache dans .htaccess');
+});

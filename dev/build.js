@@ -39,6 +39,9 @@ fs.writeFileSync(path.join(phpDir, 'config.js'), "// Généré par dev/build.js 
 // Notes de version publiques (lues par la vitrine) : générées à partir du journal des versions, à la racine du site.
 const nouveautes = JSON.stringify(require('./gen-nouveautes').generer(), null, 1) + '\n';
 fs.writeFileSync(path.join(phpDir, 'nouveautes.json'), nouveautes); fs.writeFileSync(path.join(dist, 'site', 'nouveautes.json'), nouveautes);
+// Base de connaissances de l'assistant Naïm (jawladev.com) : générée à partir de l'aide intégrée, jamais écrite à la main.
+const naimKb = JSON.stringify(require('./gen-naim-kb').generer(), null, 1) + '\n';
+fs.writeFileSync(path.join(phpDir, 'naim-kb.json'), naimKb); fs.writeFileSync(path.join(dist, 'site', 'naim-kb.json'), naimKb);
 // Contrat avec la vitrine jawladev.com : l'icône 512 à la racine du site publié (lue par https://jawladev.com).
 fs.copyFileSync(path.join(racine, 'web', 'icons', 'icon-512.png'), path.join(phpDir, 'icon-512.png'));
 console.log('dist/appsscript : ' + fs.readdirSync(as).length + ' fichiers · dist/php : ' + fs.readdirSync(phpDir).length + ' éléments · dist/site : API ' + (api || '(non définie : /api)'));
