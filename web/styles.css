@@ -138,3 +138,5 @@ button.big { min-height: 52px; font-size: 1.05rem; padding: 12px 20px; }
 .duo { display: grid; gap: 18px; grid-template-columns: 1fr; align-items: start; scroll-margin-top: 12px; } .duo .auth { max-width: none; margin: 0; } .duo > * { scroll-margin-top: 12px; }
 @media (min-width: 860px) { .duo { grid-template-columns: 1fr 1fr; } .feat { grid-template-columns: repeat(3, 1fr); } }
 .demo-un-clic { display: inline-flex; flex-direction: column; align-items: stretch; gap: 6px; } .card .demo-un-clic { display: flex; margin-top: 8px; } .hero-actions .demo-un-clic button { border-radius: 999px; padding: 10px 18px; font-weight: 700; }
+
+.connexion-seule { max-width: 460px; margin: 0 auto; } .essai-lien { margin: 14px 0 0; text-align: center; font-size: .85rem; color: var(--muted); } .essai-lien a { color: var(--muted); text-decoration: underline; }

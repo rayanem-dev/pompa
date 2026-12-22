@@ -87,26 +87,16 @@ var FONCTIONS = [['⏱️', 'Postes des pompistes', 'Index de départ et de fin 
 function Public(path) {
   if (PAGES_PUBLIQUES[path]) return h('div', { class: 'landing' }, h('div', { class: 'wrap', style: 'padding-top:20px' }, h('button', { class: 'sm', onclick: function () { go('/'); } }, '← ' + tr('Retour')), PAGES_PUBLIQUES[path]()));
   var info = S.info;
-  var acces = [h('a', { class: 'btn primary', href: '#connexion', onclick: function (ev) { ev.preventDefault(); versBloc('connexion'); } }, '👋 ' + tr('Se connecter'))];
-  if (info.installe) acces.push(h('a', { class: 'btn orange', href: '#essai', onclick: function (ev) { ev.preventDefault(); versBloc('essai'); } }, '🎁 ' + tr('Demander un essai gratuit')));
-  if (info.installe) acces.push(BoutonDemo('btn'));
-  var hero = h('section', { class: 'hero' }, h('img', { class: 'logo', src: 'logo.svg', alt: 'Pompa' }), h('h1', null, h('b', null, 'Pompa')), h('p', { class: 'lead' }, tr('La gestion de votre station-service : postes, cuves, livraisons, stock et recettes de chaque pompiste.')),
-    h('div', { class: 'hero-actions' }, acces));
+  var hero = h('section', { class: 'hero' }, h('img', { class: 'logo', src: 'logo.svg', alt: 'Pompa' }), h('h1', null, h('b', null, 'Pompa')), h('p', { class: 'lead' }, tr('La gestion de votre station-service : postes, cuves, livraisons, stock et recettes de chaque pompiste.')));
   var body = [];
   if (!info.installe) body.push(InstallCard());
   else {
-    body.push(h('div', { class: 'duo' }, h('div', { class: 'auth', id: 'connexion' }, LoginCard()), EssaiCard()));
+    body.push(h('div', { class: 'auth connexion-seule', id: 'connexion' }, LoginCard()));
     body.push(h('div', { class: 'feat' }, FONCTIONS.map(function (f) { return h('div', { class: 'card' }, h('div', { class: 'e' }, f[0]), h('h3', null, tr(f[1])), h('p', { class: 'muted' }, tr(f[2]))); })));
     body.push(h('div', { class: 'types' }, MODELES_PUB.map(function (m) { return h('div', { class: 'card type' }, h('div', { class: 'e' }, m[0]), h('h3', null, tr(m[1])), h('p', { class: 'muted' }, tr(m[2]))); })));
     body.push(asyncBlock(function () { return call('entreprises').then(function (r) { return r.entreprises.length ? h('section', { class: 'card' }, h('h2', null, tr('Ils nous font confiance')), h('div', { class: 'bar' }, r.entreprises.map(function (e) { return h('span', { class: 'badge' }, e.nom); }))) : h('span'); }); }));
   }
   return h('div', { class: 'landing' }, hero, h('div', { class: 'wrap' }, body));
-}
-// Démonstration en un clic (comptes demo / demo) : station fictive refaite chaque jour ; la première ouverture du jour peut prendre quelques secondes.
-function BoutonDemo(cls) {
-  var box = msgBox(); var b = h('button', { class: cls, type: 'button', title: tr('Identifiant demo, mot de passe demo : données fictives') }, '▶ ' + tr('Essayer la démo'));
-  b.onclick = function () { act(b, box, function () { return call('demo', 'demo'); }).then(function (r) { if (r) { saveSession(r.token); S.back = null; boot(); } }); };
-  return h('span', { class: 'demo-un-clic' }, b, box);
 }
 function versBloc(id) { var el = document.getElementById(id); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); var i = el.querySelector('input,select,textarea'); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, 400); } }
 function InstallCard() {
@@ -143,21 +133,9 @@ function LoginCard() {
       if (!r) return; try { if (multi) localStorage.setItem('pompa-code', code.value.toUpperCase()); } catch (er) { /* ignore */ }
       saveSession(r.token); S.back = null; boot();
     });
-  } }, h('h2', null, '👋 ' + tr('Connexion')), multi ? field('Code entreprise', code) : null, nom, field('E-mail', mail), field('Mot de passe', pw), box, btn, BoutonDemo('big'),
-    multi ? h('p', { class: 'muted', style: 'margin-top:10px;font-size:.82rem' }, tr('Éditeur : code ADMIN.')) : null);
-}
-function EssaiCard() {
-  var f = { societe: '', nom: '', email: '', tel: '', message: '', site: '' }; var type = '';
-  var box = msgBox(); var btn = h('button', { class: 'orange big', type: 'submit' }, '🎁 ' + tr('Demander un essai gratuit'));
-  var bind = function (k, type2, ph) { var el = h('input', { type: type2 || 'text', placeholder: ph || '' }); el.oninput = function () { f[k] = el.value; }; return el; };
-  var sel = h('select', null, h('option', { value: '' }, '—'), MODELES_PUB.map(function (m) { return h('option', { value: tr(m[1]) }, m[0] + ' ' + tr(m[1])); })); sel.onchange = function () { type = sel.value; };
-  var msg = h('textarea', { placeholder: tr('Parlez-nous de votre station (facultatif)') }); msg.oninput = function () { f.message = msg.value; };
-  var trap = h('input', { name: 'site', tabindex: '-1', autocomplete: 'off', style: 'position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none', 'aria-hidden': 'true' }); trap.oninput = function () { f.site = trap.value; };
-  return h('form', { class: 'card auth', id: 'essai', onsubmit: function (e) {
-    e.preventDefault(); var o = Object.assign({}, f, { message: (type ? '[' + type + '] ' : '') + f.message });
-    act(btn, box, function () { return call('prospect', o); }).then(function (r) { if (r) { box.show('✓ ' + tr('Merci ! Nous vous recontactons très vite.'), true); e.target.reset(); } });
-  } }, h('h2', null, '🎁 ' + tr('Essai gratuit')), h('p', { class: 'muted' }, tr('Décrivez votre station : nous préparons votre espace de démonstration.')),
-    h('div', { class: 'stack' }, field('Nom de la station', bind('societe')), field('Votre nom', bind('nom')), field('E-mail', bind('email', 'email')), field('Téléphone', bind('tel', 'tel')), field('Taille de la station', sel), field('Message', msg), trap, box, btn));
+  } }, h('h2', null, '👋 ' + tr('Connexion')), multi ? field('Code entreprise', code) : null, nom, field('E-mail', mail), field('Mot de passe', pw), box, btn,
+    multi ? h('p', { class: 'muted', style: 'margin-top:10px;font-size:.82rem' }, tr('Éditeur : code ADMIN.')) : null,
+    h('p', { class: 'essai-lien' }, tr('Pas encore client ?') + ' ', h('a', { href: 'https://jawladev.com/#pompa' }, tr('Essayer gratuitement'))));
 }
 function CharteHtml() {
   return asyncBlock(function () { return call('charte').then(function (c) { return h('section', { class: 'card' }, h('h2', null, tr('Confidentialité')), c.sections.map(function (s) { return h('div', null, h('h3', null, s.titre), h('p', { class: 'muted' }, s.texte)); }), h('p', { class: 'muted' }, tr('Éditeur') + ' : ' + c.editeur)); }); });
