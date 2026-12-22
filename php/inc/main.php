@@ -6,7 +6,8 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.5.5', 'date' => '2026-12-22', 'titre' => 'Accueil', 'points' => ['Le lien « Essayer gratuitement » de l’accueil mène directement au formulaire d’essai.']],
+$CHANGELOG = [['v' => '1.5.6', 'date' => '2026-12-22', 'titre' => 'Sécurité', 'points' => ['Les demandes d’essai passent uniquement par jawladev.com : l’application ne reçoit plus de demande publique.']],
+['v' => '1.5.5', 'date' => '2026-12-22', 'titre' => 'Accueil', 'points' => ['Le lien « Essayer gratuitement » de l’accueil mène directement au formulaire d’essai.']],
 ['v' => '1.5.4', 'date' => '2026-12-22', 'titre' => 'Accueil', 'points' => ['L’accueil ne propose plus que la connexion ; l’essai gratuit se demande sur jawladev.com.']],
 ['v' => '1.5.3', 'date' => '2026-12-21', 'titre' => 'Installation', 'points' => ['La pastille « Installer » se place toute seule dans un coin libre de l’écran : elle ne recouvre plus ni le titre, ni la langue, ni le thème, ni le bouton d’aide.', '~ boutoninstaller 1.3.0 (options position, decalage, evite).']],
 ['v' => '1.5.2', 'date' => '2026-12-20', 'titre' => 'Décor de saison', 'points' => ['Le décor de saison s’enrichit sur les écrans de travail : une courte ligne de vœux et une neige ou des étoiles très légères, sans gêner la saisie.']],
@@ -87,7 +88,6 @@ function publicFns(): array {
             if (!validEmail_($a[0] ?? '')) throw httpErr_('Email invalide'); if (mb_strlen((string)($a[1] ?? '')) < 8) throw httpErr_('Mot de passe : 8 caractères minimum');
             Setup::install(email_($a[0]), (string)$a[1], clip_($a[2] ?? '', 80)); Props::set('OWNER_EMAILS', email_($a[0])); return ['ok' => true];
         },
-        'prospect' => fn($a) => Prospects::soumettre($a[0] ?? []),
         'entreprises' => fn($a) => ['entreprises' => Tenants::vitrine()],
         'changelog' => fn($a) => ['version' => Cfg::VERSION, 'copyright' => Cfg::COPYRIGHT, 'versions' => changelogView('tous')],
         'charte' => fn($a) => ['editeur' => Tenants::contact()['nom'], 'sections' => [
@@ -168,12 +168,11 @@ function dispatch_($token, string $fn, array $a) {
     try { $r = $exec(); Db::$pdo->commit(); return $r; } catch (Throwable $e) { if (Db::$pdo->inTransaction()) Db::$pdo->rollBack(); throw $e; } finally { if ($mysql) Db::q("SELECT RELEASE_LOCK('pompa_write')"); }
 }
 
-/** Sondes publiques (GET) : ping, resolve, entreprises, prospect (formulaire d'essai encodé en base64). */
+/** Sondes publiques (GET) : ping, resolve, entreprises. */
 function probe(array $q): array {
     Store::setTenant('', '');
     if (isset($q['ping'])) return ['ok' => true, 'version' => Cfg::VERSION];
     if (isset($q['resolve'])) { $r = Tenants::resolve($q['resolve']); return ['ok' => true, 'nom' => $r['nom'], 'exec_url' => $r['exec_url']]; }
     if (isset($q['entreprises'])) return ['ok' => true, 'entreprises' => Tenants::vitrine()];
-    if (!empty($q['prospect'])) { $raw = json_decode(base64_decode(strtr((string)$q['prospect'], '-_', '+/')), true); return Prospects::soumettre(is_array($raw) ? $raw : []); }
     return ['ok' => true, 'nom' => Cfg::NOM, 'version' => Cfg::VERSION];
 }

@@ -14,7 +14,6 @@ function doGet(e) {
     if ('ping' in q) return json_({ ok: true, version: CFG.VERSION });
     if ('resolve' in q) { var r = Tenants.resolve(q.resolve); return json_({ ok: true, nom: r.nom, exec_url: r.exec_url }); }
     if ('entreprises' in q) return json_({ ok: true, entreprises: Tenants.vitrine() });
-    if (q.prospect) return json_(Prospects.soumettre(JSON.parse(decode64_(q.prospect))));
   } catch (err) { return json_({ ok: false, error: err.message }); }
   return HtmlService.createHtmlOutputFromFile('Index').setTitle(CFG.NOM).addMetaTag('viewport', 'width=device-width, initial-scale=1').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -61,7 +60,6 @@ var PUBLIC_ = {
     Setup.install(email_(a[0]), String(a[1]), clip_(a[2], 80)); PropertiesService.getScriptProperties().setProperty('OWNER_EMAILS', email_(a[0]));
     return { ok: true };
   },
-  prospect: function (a) { return Prospects.soumettre(a[0]); },
   entreprises: function () { return { entreprises: Tenants.vitrine() }; },
   changelog: function () { return { version: CFG.VERSION, copyright: CFG.COPYRIGHT, versions: changelogView('tous') }; },
   charte: function () {

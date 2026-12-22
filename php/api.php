@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-/** API de Pompa (version PHP / MySQL) : POST { token, fn, args } -> { ok, data } ; GET ?ping, ?resolve=CODE, ?entreprises, ?prospect=<base64>. */
+/** API de Pompa (version PHP / MySQL) : POST { token, fn, args } -> { ok, data } ; GET ?ping, ?resolve=CODE, ?entreprises. */
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); header('Access-Control-Allow-Origin: *'); header('Access-Control-Allow-Headers: Content-Type');
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') { http_response_code(204); exit; }
 require __DIR__ . '/inc/bootstrap.php';

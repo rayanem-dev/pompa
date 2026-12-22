@@ -66,18 +66,18 @@ test('seul l\'éditeur gère les stations ; suspension et licence', () => {
   T.alpha = ok(call(null, 'login', 'gerant@alpha.dz', T.alphaPw, 'ALPHA')).token;
 });
 
-test('sondes publiques : ping, resolve, vitrine, demande d\'essai', () => {
+test('sondes publiques : ping, resolve, vitrine ; plus aucune demande d\'essai publique', () => {
   assert.deepStrictEqual(get({ ping: '1' }), { ok: true, version: run('CFG.VERSION') });
   assert.strictEqual(get({ resolve: 'beta' }).nom, 'STATION BETA'); assert.strictEqual(get({ resolve: 'inconnu' }).ok, false);
   assert.deepStrictEqual(get({ entreprises: '' }).entreprises, []);
   ok(call(T.owner, 'clientUpdate', 'BETA', { vitrine: true }));
   assert.deepStrictEqual(get({ entreprises: '' }).entreprises, [{ code: 'BETA', nom: 'STATION BETA' }]);
-  assert.strictEqual(get({ prospect: b64({ societe: 'X', email: 'a@b.fr' }) }).ok, false);
-  assert.strictEqual(get({ prospect: b64({ societe: 'Robot', email: 'r@r.fr', site: 'http://spam' }) }).ok, true);
-  assert.strictEqual(ok(call(T.owner, 'prospects')).length, 0, 'champ piège : non enregistré');
+  // La vitrine (jawladev.com) reçoit désormais les demandes : plus aucune porte publique ici (ni GET ?prospect=, ni appel « prospect »).
+  try { get({ prospect: b64({ societe: 'Robot', email: 'r@r.fr' }) }); } catch (e) { /* aucune réponse : l'appel n'existe plus */ } fail(call(null, 'prospect', { societe: 'Robot', email: 'r@r.fr' }), /./);
+  assert.strictEqual(ok(call(T.owner, 'prospects')).length, 0, 'aucune demande publique enregistrée');
   ok(call(T.owner, 'editeurContactSave', { nom: 'Éditeur', email: 'contact@editeur.dz', tel: '0555' })); env.mails.length = 0;
-  assert.strictEqual(get({ prospect: b64({ societe: 'Station Horizon', nom: 'Sara', email: 'Sara@horizon.dz', tel: '0666', message: 'Station à Oran' }) }).ok, true);
-  assert.strictEqual(get({ prospect: b64({ societe: 'Station Horizon', email: 'sara@horizon.dz', message: 'Mise à jour' }) }).ok, true);
+  assert.strictEqual(run("Prospects.soumettre({ societe: 'Station Horizon', nom: 'Sara', email: 'Sara@horizon.dz', tel: '0666', message: 'Station à Oran' })").ok, true);
+  assert.strictEqual(run("Prospects.soumettre({ societe: 'Station Horizon', email: 'sara@horizon.dz', message: 'Mise à jour' })").ok, true);
   const l = ok(call(T.owner, 'prospects')); assert.strictEqual(l.length, 1); assert.strictEqual(env.mails.length, 1);
   fail(call(T.alpha, 'prospects'), /éditeur|Réservé/i);
   const c = ok(call(T.owner, 'prospectConvertir', l[0].id, { code: 'HORIZON', jours: 14, envoyer: true }));

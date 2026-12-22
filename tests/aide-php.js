@@ -22,6 +22,7 @@ function creer() {
     let m;
     if ((m = /^Setup\.install\('([^']*)', '([^']*)', '([^']*)'\)$/.exec(code))) return php('__install', m[1], m[2], m[3]);
     if ((m = /^Params\.set\((\{.*\})\)$/.exec(code))) return php('__paramsset', JSON.stringify(Function('return ' + m[1])()));
+    if ((m = /^Prospects\.soumettre\((\{.*\})\)$/.exec(code))) return php('__prospectsoumettre', JSON.stringify(Function('return ' + m[1])()));
     if (code === 'CFG.VERSION') return php('__version');
     throw new Error('instruction non prise en charge par le banc PHP : ' + code);
   };

@@ -14,6 +14,7 @@ switch ($fn) {
     case '__version': $out = Cfg::VERSION; break;
     case '__install': Setup::install($argv[2], $argv[3], $argv[4]); $out = true; break;
     case '__paramsset': $out = Params::set(json_decode($argv[2], true)); break;
+    case '__prospectsoumettre': Store::setTenant('', ''); $out = Prospects::soumettre(json_decode($argv[2], true)); break;
     default: $out = rpc(($argv[2] ?? '-') === '-' ? null : $argv[2], $fn, json_decode($argv[3] ?? '[]', true));
 }
 echo jj($out);
