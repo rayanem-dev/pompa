@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { creer } = require(process.env.POMPA_BACKEND === 'php' ? './aide-php' : './aide');
 const app = creer(); const { call, env, ok, fail } = app; const T = {};
-const jour = (decalageMs) => new Date(Date.now() + decalageMs).toISOString().slice(0, 10);
+const jour = (decalageMs) => new Date(Date.now() + decalageMs).toLocaleDateString('sv-SE', { timeZone: 'Africa/Algiers' });
 
 test('démo : comptes demo / demo, station fictive datée d\'aujourd\'hui', () => {
   env.props.INSTALL_KEY = 'secret-123';

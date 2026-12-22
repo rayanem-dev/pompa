@@ -111,7 +111,7 @@ test('actions v2 : évaluation, licence, idempotence, codes d\'erreur', { skip: 
   [s, b] = await act({ action: 'reactiver' }); assert.strictEqual(b.client.licence.statut, 'essai'); assert.strictEqual((await act({ action: 'reactiver' }))[0], 409);
   for (const mauvais of [{ type: 'trimestriel', fin: '2031-06-30' }, { type: 'annuel', fin: 'bientot' }, { type: 'annuel', fin: '2020-01-01' }, { type: 'annuel', fin: '2031-06-30', limite_utilisateurs: 0 }]) assert.strictEqual((await act(Object.assign({ action: 'convertir' }, mauvais)))[0], 422);
   [s, b] = await act({ action: 'convertir', type: 'annuel', fin: '2031-06-30', limite_utilisateurs: 25 });
-  assert.strictEqual(s, 200); assert.deepStrictEqual([b.client.licence.type, b.client.licence.statut, b.client.licence.fin, b.client.limite_utilisateurs], ['annuel', 'actif', '2031-06-30', 25]); assert.strictEqual(b.client.licence.debut, new Date().toISOString().slice(0, 10));
+  assert.strictEqual(s, 200); assert.deepStrictEqual([b.client.licence.type, b.client.licence.statut, b.client.licence.fin, b.client.limite_utilisateurs], ['annuel', 'actif', '2031-06-30', 25]); assert.strictEqual(b.client.licence.debut, new Date().toLocaleDateString('sv-SE', { timeZone: 'Africa/Algiers' }));
   assert.strictEqual((await act({ action: 'convertir', type: 'mensuel', fin: '2031-06-30' }))[0], 409, 'déjà payant');
   [s, b] = await act({ action: 'suspendre' }); [s, b] = await act({ action: 'reactiver' }); assert.deepStrictEqual([b.client.licence.type, b.client.licence.statut], ['annuel', 'actif']);
   // une action ne touche qu'un client ; l'ancien super admin reste intact
