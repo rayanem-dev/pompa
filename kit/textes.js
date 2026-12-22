@@ -2,7 +2,7 @@
 'use strict';
 // Contact : jamais de téléphone ni d'adresse personnelle ; la signature est « JawlaDev ».
 const SIGNATURE = { nom: 'JawlaDev', court: 'JawlaDev', email: 'pompa@jawladev.com', site: 'https://jawladev.com/', formulaire: 'https://jawladev.com/#contact/pompa' };
-const URL = process.env.POMPA_URL || 'https://pompa.jawladev.com/';
+const URL = process.env.POMPA_URL || 'https://jawladev.com/#pompa';
 const T = {
   fr: {
     dir: 'ltr', nom: 'Pompa', langue: 'Français',
@@ -13,7 +13,7 @@ const T = {
       ['📦', 'Petit stock', 'Huiles, filtres, consommables : ventes au comptoir rattachées au poste, alertes de stock bas.'], ['📈', 'Chiffres clairs', 'Litres, recettes, pertes, marge estimée, par pompiste et par carburant ; export Excel.'], ['📱', 'Sur téléphone', 'Installable comme une application, en français, en arabe et en anglais.']],
     roles: [['Le pompiste', 'Ouvre son poste, relève les index, vend au comptoir, clôture : tout est guidé, en 2 minutes.'], ['Le responsable', 'Suit les postes, fait les jaugeages, enregistre les livraisons, gère le stock.'], ['Le gérant', 'Voit tout, règle les prix, crée l’équipe, lit les rapports, où qu’il soit.']],
     versions: [['Dans le navigateur', 'Rien à installer : ouvrez pompa.jawladev.com depuis un ordinateur, une tablette ou un téléphone.'], ['Comme une application', 'Ajoutez Pompa à l’écran d’accueil du téléphone : elle s’utilise comme une application.']],
-    demoTxt: 'Essayez tout de suite : identifiant demo, mot de passe demo (données fictives).',
+    demoTxt: 'Essayez gratuitement : inscrivez-vous sur jawladev.com et recevez votre accès d’essai.',
     pourquoi: ['Pensé avec des gérants de stations', 'Aucune formation longue : l’aide est dans l’application', 'Vos données restent à vous', 'Mises à jour automatiques'],
     contact: 'Contact', manuel: 'Manuel d’utilisation', sommaire: 'Sommaire', version: 'Version', intro: 'Qu’est-ce que Pompa ?', pourPompiste: 'Pour le pompiste', pourStaff: 'Pour le responsable et le gérant', pourGerant: 'Pour le gérant', faq: 'Questions fréquentes',
     introTexte: 'Pompa est une application de gestion pour stations-service. Elle fonctionne dans le navigateur et s’installe sur le téléphone comme une application. Chaque personne a son compte : le pompiste voit son poste, le responsable suit l’activité, le gérant voit tout.',
@@ -30,7 +30,7 @@ const T = {
       ['📦', 'Small stock', 'Oils, filters, consumables: counter sales tied to the shift, low stock alerts.'], ['📈', 'Clear figures', 'Litres, takings, losses, estimated margin, by attendant and by fuel; Excel export.'], ['📱', 'On your phone', 'Installable like an app, in French, Arabic and English.']],
     roles: [['The attendant', 'Opens the shift, reads the indexes, sells at the counter, closes: everything is guided, in 2 minutes.'], ['The supervisor', 'Follows the shifts, takes the gaugings, records the deliveries, manages the stock.'], ['The manager', 'Sees everything, sets the prices, creates the team, reads the reports, wherever they are.']],
     versions: [['In the browser', 'Nothing to install: open pompa.jawladev.com from a computer, a tablet or a phone.'], ['Like an app', 'Add Pompa to the phone’s home screen: it works like an app.']],
-    demoTxt: 'Try it right now: username demo, password demo (sample data).',
+    demoTxt: 'Try it free: sign up on jawladev.com and receive your trial access.',
     pourquoi: ['Designed with station managers', 'No long training: the help is inside the app', 'Your data stays yours', 'Automatic updates'],
     contact: 'Contact', manuel: 'User manual', sommaire: 'Contents', version: 'Version', intro: 'What is Pompa?', pourPompiste: 'For the attendant', pourStaff: 'For the supervisor and the manager', pourGerant: 'For the manager', faq: 'Frequently asked questions',
     introTexte: 'Pompa is a management application for service stations. It runs in the browser and installs on the phone like an app. Everyone has their own account: the attendant sees their shift, the supervisor follows the activity, the manager sees everything.',
@@ -47,7 +47,7 @@ const T = {
       ['📦', 'مخزون صغير', 'زيوت ومرشحات ومستهلكات : مبيعات المحل مرتبطة بالمناوبة وتنبيهات المخزون المنخفض.'], ['📈', 'أرقام واضحة', 'اللترات والإيرادات والخسائر والهامش المقدّر، حسب عامل المضخة وحسب الوقود ؛ تصدير إلى Excel.'], ['📱', 'على هاتفك', 'قابل للتثبيت كتطبيق، بالفرنسية والعربية والإنجليزية.']],
     roles: [['عامل المضخة', 'يفتح مناوبته ويقرأ العدّادات ويبيع في المحل ويغلق : كل شيء موجَّه، في دقيقتين.'], ['المسؤول', 'يتابع المناوبات ويجري القياسات ويسجّل التوريدات ويسيّر المخزون.'], ['المسيّر', 'يرى كل شيء ويحدّد الأسعار وينشئ الفريق ويقرأ التقارير، أينما كان.']],
     versions: [['داخل المتصفح', 'لا شيء يُثبَّت : افتح pompa.jawladev.com من حاسوب أو لوحة أو هاتف.'], ['مثل تطبيق', 'أضف بومبا إلى الشاشة الرئيسية للهاتف : يعمل مثل تطبيق.']],
-    demoTxt: 'جرّبه الآن : المعرّف demo وكلمة المرور demo (بيانات وهمية).',
+    demoTxt: 'جرّبه مجانًا : سجّل في jawladev.com وستصلك بيانات الدخول التجريبية.',
     pourquoi: ['صُمّم بمشاركة مسيّري المحطات', 'لا حاجة إلى تكوين طويل : المساعدة داخل التطبيق', 'بياناتك ملك لك', 'تحديثات تلقائية'],
     contact: 'للتواصل', manuel: 'دليل الاستعمال', sommaire: 'الفهرس', version: 'الإصدار', intro: 'ما هو بومبا ؟', pourPompiste: 'لعامل المضخة', pourStaff: 'للمسؤول والمسيّر', pourGerant: 'للمسيّر', faq: 'الأسئلة الشائعة',
     introTexte: 'بومبا تطبيق لتسيير محطات الوقود. يعمل في المتصفح ويُثبَّت على الهاتف كتطبيق. لكل شخص حسابه : عامل المضخة يرى مناوبته، والمسؤول يتابع النشاط، والمسيّر يرى كل شيء.',
