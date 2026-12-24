@@ -7,3 +7,10 @@ dev/data/
 php/data/
 php/config.php
 kit/_travail/
+*.keystore
+*.jks
+*.p12
+*.pfx
+build-android/
+android/*.apk
+android/*.aab

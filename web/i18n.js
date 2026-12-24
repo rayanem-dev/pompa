@@ -517,6 +517,8 @@
     ['Vérifier', 'Check', 'تحقق'],
     ['Vérifie le dossier de données, le chiffrement et la clé de la console, sans afficher aucun secret.', 'Checks the data folder, the encryption and the console key, without showing any secret.', 'يتحقق من مجلد البيانات والتشفير ومفتاح الوحدة دون إظهار أي سرّ.'],
     ['Diagnostic des sauvegardes pour le compte éditeur (dossier de données, chiffrement, clé de la console).', 'Backup diagnostics for the publisher account (data folder, encryption, console key).', 'تشخيص النسخ الاحتياطية لحساب الناشر (مجلد البيانات والتشفير ومفتاح الوحدة).'],
+    ['Impression des bordereaux adaptée à Android (préparation de l’application Android).', 'Delivery-slip printing adapted to Android (preparing the Android app).', 'طباعة كشوف الوردية مهيّأة لنظام أندرويد (تحضير تطبيق أندرويد).'],
+    ['android/ : configuration TWA (Bubblewrap), assetlinks.json généré, workflow de compilation manuel.', 'android/: TWA (Bubblewrap) configuration, generated assetlinks.json, manual build workflow.', 'android/: إعداد TWA (Bubblewrap) وملف assetlinks.json مولَّد وسير عمل بناء يدوي.'],
     ['Le bouton de l’assistant Naïm devient une pastille ronde et propose d’essayer gratuitement.', 'The Naïm assistant button becomes a round badge and offers a free trial.', 'يصبح زرّ المساعد نعيم شارة مستديرة ويقترح التجربة المجانية.'],
     ['brique naim 1.3.0 de lib.', 'naim 1.3.0 block from lib.', 'وحدة naim 1.3.0 من lib.'],
     ['Un assistant, Naïm, répond à vos questions sur l’utilisation de Pompa : bouton en bas de l’écran.', 'An assistant, Naïm, answers your questions about using Pompa: button at the bottom of the screen.', 'مساعد اسمه نعيم يجيب عن أسئلتكم حول استعمال بومبا : زرّ في أسفل الشاشة.'],

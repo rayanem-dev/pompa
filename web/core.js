@@ -155,7 +155,19 @@ function sessionEnd() {
 }
 
 /* ---------- Impression : bordereau de poste (A5 / A4) dans un cadre invisible ---------- */
+// Android (appli TWA / WebView) : window.print() imprime la page principale, pas un cadre. Le bordereau est donc posé dans une zone à style isolé (shadow DOM), le reste de la page est masqué à l'impression, puis la zone est retirée.
+function printPage(html, css) {
+  var zone = h('div', { id: 'zone-impression', dir: S.lang === 'ar' ? 'rtl' : 'ltr' }); var root = zone.attachShadow({ mode: 'open' });
+  var doc = new DOMParser().parseFromString(html, 'text/html');
+  root.append(h('style', null, css.replace(/@page\{[^}]*\}/, '').replace(/(^|\})body\{/g, '$1:host{')), document.importNode(doc.body, true));
+  var st = h('style', null, '@page{margin:12mm}@media screen{#zone-impression{display:none}}@media print{body>*:not(#zone-impression){display:none!important}}');
+  document.head.append(st); document.body.append(zone);
+  var fin = function () { zone.remove(); st.remove(); window.removeEventListener('afterprint', fin); };
+  window.addEventListener('afterprint', fin);
+  setTimeout(function () { try { window.print(); } finally { setTimeout(fin, 60000); } }, 250);
+}
 function printHtml(html, css) {
+  if (/Android/i.test(navigator.userAgent)) return printPage(html, css);
   var f = h('iframe', { style: 'position:fixed;width:0;height:0;border:0;inset-inline-start:-100px', 'aria-hidden': 'true' }); document.body.append(f);
   var d = f.contentWindow.document; d.open(); d.write('<!doctype html><meta charset="utf-8"><style>' + css + '</style><body dir="' + (S.lang === 'ar' ? 'rtl' : 'ltr') + '">' + html); d.close();
   setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } finally { setTimeout(function () { f.remove(); }, 2000); } }, 250);

@@ -44,4 +44,6 @@ const naimKb = JSON.stringify(require('./gen-naim-kb').generer(), null, 1) + '\n
 fs.writeFileSync(path.join(phpDir, 'naim-kb.json'), naimKb); fs.writeFileSync(path.join(dist, 'site', 'naim-kb.json'), naimKb);
 // Contrat avec la vitrine jawladev.com : l'icône 512 à la racine du site publié (lue par https://jawladev.com).
 fs.copyFileSync(path.join(racine, 'web', 'icons', 'icon-512.png'), path.join(phpDir, 'icon-512.png'));
+// Appli Android (TWA) : liaison de l'adresse avec le paquet, seulement quand le propriétaire a fourni les empreintes publiques de sa clé (android/empreintes.txt).
+require('./gen-assetlinks').ecrire(phpDir, racine);
 console.log('dist/appsscript : ' + fs.readdirSync(as).length + ' fichiers · dist/php : ' + fs.readdirSync(phpDir).length + ' éléments · dist/site : API ' + (api || '(non définie : /api)'));

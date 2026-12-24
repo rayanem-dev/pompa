@@ -19,6 +19,11 @@ RewriteRule ^jawla-admin/v1/sauvegardes/S[0-9]{14}[a-f0-9]{8}/fichier/?$ jawla-a
 RewriteRule ^jawla-admin/v1/telechargement/[a-f0-9]{32}/?$ jawla-admin.php [L,QSA]
 
 <IfModule mod_headers.c>
+  # Liaison Android (assetlinks.json) : lisible par Google, en JSON.
+  <FilesMatch "^assetlinks\.json$">
+    Header set Content-Type "application/json; charset=utf-8"
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
   # Toujours relire la page, le service worker, le manifeste et la version.
   <FilesMatch "^(index\.html|sw\.js|version\.json|manifest\.json|nouveautes\.json|naim-kb\.json|themedynamique(-defaut)?\.json)$">
     Header set Cache-Control "no-cache"
