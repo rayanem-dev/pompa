@@ -24,6 +24,12 @@
   "features": {},
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "signingKey": { "path": "./pompa-android.keystore", "alias": "pompa" },
-  "generatorApp": "bubblewrap-cli"
+  "signingKey": {
+    "path": "./pompa-android.keystore",
+    "alias": "pompa"
+  },
+  "generatorApp": "bubblewrap-cli",
+  "splashScreenFadeOutDuration": 300,
+  "enableSiteSettingsShortcut": true,
+  "shortcuts": []
 }

@@ -19,5 +19,6 @@ L'application Android n'est que l'**habillage** du site https://pompa.jawladev.c
 Dans une appli Android, `window.print()` imprime la page principale (pas un cadre) : `printHtml` (`web/core.js`) utilise donc `printPage` sur Android (zone à style isolé, reste de la page masqué, retirée après l'impression). L'utilisateur choisit « Enregistrer au format PDF » ou une imprimante Android. À valider sur un vrai téléphone.
 
 ## Limites connues
-- Compilation non faite depuis l'environnement de développement (réseau sans accès au SDK Android) : le premier essai du workflow reste à lancer par le propriétaire.
+- Compilation validée le 24/12 depuis l'environnement de développement (Bubblewrap 1.28.1, JDK 21, build-tools 36.1.0, clé de test jetable) : APK signé v2/v3, `com.jawladev.pompa` 1.5.11, cible Android 16 (API 36), min API 24. Le workflow reprend les mêmes commandes mais n'a pas encore tourné sur GitHub (premier essai par le propriétaire avec ses secrets).
+- Maven Central renvoie parfois « 429 » : relancer suffit (le workflow le fait seul).
 - Pas de notifications (Pompa n'en envoie pas) ni de mode hors ligne.
