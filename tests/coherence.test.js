@@ -57,7 +57,7 @@ test('le schéma PHP / MySQL est généré depuis Config.gs (node dev/gen-php-sc
 
 test('les messages d\'erreur et les fonctions exposées de la version PHP sont ceux du serveur Apps Script', () => {
   const gs = JSON.parse(loadApp().run('JSON.stringify(Object.keys(HANDLERS))')).sort(); const php = fs.readFileSync(path.join(racine, 'php', 'inc', 'main.php'), 'utf8');
-  const fns = [...php.matchAll(/'([a-zA-Z]+)' => \$H\(/g)].map((m) => m[1]).sort(); assert.deepStrictEqual(fns, gs.filter((x) => !['changelog'].includes(x)).concat(['sauvegardeCreer', 'sauvegardeRestaurer', 'sauvegardeTelecharger', 'sauvegardesEtat']).sort());
+  const fns = [...php.matchAll(/'([a-zA-Z]+)' => \$H\(/g)].map((m) => m[1]).sort(); assert.deepStrictEqual(fns, gs.filter((x) => !['changelog'].includes(x)).concat(['sauvegardeCreer', 'sauvegardeRestaurer', 'sauvegardeTelecharger', 'sauvegardesDiagnostic', 'sauvegardesEtat']).sort());
   const erreurs = (src) => new Set([...src.matchAll(/httpErr_\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\'/g, "'")));
   const jsAll = new Set(); fs.readdirSync(path.join(racine, 'serveur')).filter((f) => f.endsWith('.gs')).forEach((f) => erreurs(fs.readFileSync(path.join(racine, 'serveur', f), 'utf8')).forEach((m) => jsAll.add(m)));
   const phpAll = new Set(); fs.readdirSync(path.join(racine, 'php', 'inc')).filter((f) => f.endsWith('.php')).forEach((f) => erreurs(fs.readFileSync(path.join(racine, 'php', 'inc', f), 'utf8')).forEach((m) => phpAll.add(m)));

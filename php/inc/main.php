@@ -6,7 +6,8 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.5.9', 'date' => '2026-12-23', 'titre' => 'Assistant', 'points' => ['Le bouton de l’assistant Naïm devient une pastille ronde et propose d’essayer gratuitement.', '~ brique naim 1.3.0 de lib.']],
+$CHANGELOG = [['v' => '1.5.10', 'date' => '2026-12-24', 'titre' => 'Sauvegardes', 'points' => ['§ Diagnostic des sauvegardes pour le compte éditeur (dossier de données, chiffrement, clé de la console).']],
+['v' => '1.5.9', 'date' => '2026-12-23', 'titre' => 'Assistant', 'points' => ['Le bouton de l’assistant Naïm devient une pastille ronde et propose d’essayer gratuitement.', '~ brique naim 1.3.0 de lib.']],
 ['v' => '1.5.8', 'date' => '2026-12-22', 'titre' => 'Assistant', 'points' => ['Un assistant, Naïm, répond à vos questions sur l’utilisation de Pompa : bouton en bas de l’écran.', '~ brique naim 1.0.0 de lib (lit naim-kb.json).']],
 ['v' => '1.5.7', 'date' => '2026-12-22', 'titre' => 'Assistant', 'points' => ['~ Pompa publie le contenu de son aide pour l’assistant Naïm de jawladev.com (fichier naim-kb.json généré à partir de l’aide intégrée).']],
 ['v' => '1.5.6', 'date' => '2026-12-22', 'titre' => 'Sécurité', 'points' => ['Les demandes d’essai passent uniquement par jawladev.com : l’application ne reçoit plus de demande publique.']],
@@ -66,6 +67,27 @@ function sauvegardeStation_(callable $f) {
         if ($m === null) error_log('pompa sauvegardes : ' . $e->getMessage());
         throw httpErr_($m ?? 'Sauvegarde impossible : réessayez dans un instant');
     }
+}
+/** Diagnostic des sauvegardes pour le compte éditeur : vérifie, sans rien exposer de secret, ce qui peut faire échouer la lecture par la console JawlaDev. */
+function sauvegardeDiagnostic_(): array {
+    $r = []; $ok = function (string $nom, bool $bon, string $detail = '') use (&$r) { $r[] = ['nom' => $nom, 'ok' => $bon, 'detail' => $detail]; };
+    $ok('php', true, PHP_VERSION);
+    $ok('openssl', function_exists('openssl_encrypt') && in_array('aes-256-gcm', openssl_get_cipher_methods(), true), 'aes-256-gcm');
+    $h = new SauvegardesHotePompa(); $d = $h->dossierDonnees();
+    $ok('data_dir', true, $d . (isset(Cfg::$conf['data_dir']) ? '' : ' (valeur par défaut : data_dir non renseigné)'));
+    $ok('data_dir existe', is_dir($d), is_dir($d) ? '' : 'le dossier n’existe pas');
+    $ok('data_dir écriture', is_dir($d) && is_writable($d), is_dir($d) ? (is_writable($d) ? '' : 'le site n’a pas le droit d’écrire dans ce dossier') : '');
+    try { Sauvegardes::hote($h); $rac = Sauvegardes::racine(); $ok('dossier des sauvegardes', is_dir($rac) && is_writable($rac), $rac); }
+    catch (Throwable $e) { $ok('dossier des sauvegardes', false, get_class($e) . ' : ' . $e->getMessage()); }
+    try { $n = count(Sauvegardes::lister()); $ok('lecture de la liste', true, $n . ' sauvegarde(s)'); }
+    catch (Throwable $e) { $ok('lecture de la liste', false, get_class($e) . ' : ' . $e->getMessage()); }
+    try { $ok('espaces', true, count(Sauvegardes::espaces()) . ' espace(s)'); }
+    catch (Throwable $e) { $ok('espaces', false, get_class($e) . ' : ' . $e->getMessage()); }
+    $ok('base_url', true, $h->urlBase());
+    $ok('backup_key', true, strlen($h->cleConfiguree()) >= 32 ? 'renseignée' : 'non renseignée (une clé est générée dans le dossier de données)');
+    $k = getenv('JAWLA_ADMIN_KEY'); if (!is_string($k) || $k === '') $k = (string)($_SERVER['JAWLA_ADMIN_KEY'] ?? $_SERVER['REDIRECT_JAWLA_ADMIN_KEY'] ?? ''); if ($k === '') $k = (string)(Cfg::$conf['jawla_admin_key'] ?? '');
+    $ok('clé de la console', strlen($k) >= 32, strlen($k) >= 32 ? 'renseignée' : 'absente ou trop courte (32 caractères minimum)');
+    return $r;
 }
 function sauvegardeEtat_(string $code): array {
     $liste = array_map(fn($m) => ['id' => $m['id'], 'date' => $m['date'], 'taille' => $m['taille'], 'type' => $m['type'], 'garde' => $m['garde']], Sauvegardes::lister($code));
@@ -135,7 +157,7 @@ function handlers(): array {
         'changelogMoi' => $H(['agent', 'chef', 'admin', 'client'], fn($u, $a) => ['version' => Cfg::VERSION, 'copyright' => Cfg::COPYRIGHT, 'versions' => changelogView(Tenants::isOwner($u) ? 'proprio' : (($u['role'] === 'admin' || $u['role'] === 'chef') ? 'staff' : 'tous'))]),
         'connexions' => $H(['admin'], function ($u, $a) { $out = ['maintenant' => gmdate('Y-m-d\TH:i:s') . '.000Z']; if (Tenants::isOwner($u)) { $out['entreprises'] = Tenants::activityAll($u); $out['journal'] = Auth::journal(); } else $out['gens'] = Auth::activity(); return $out; }),
         // Sauvegardes de SA station (règle commune JawlaDev : cœur sauvegardes.php) ; la console JawlaDev programme les sauvegardes de chaque nuit, ici : aperçu, sauvegarde manuelle, téléchargement, restauration.
-        'sauvegardesEtat' => $H(['admin'], fn($u, $a) => sauvegardeStation_(fn($c) => sauvegardeEtat_($c))), 'sauvegardeCreer' => $H(['admin'], fn($u, $a) => sauvegardeStation_(function ($c) use ($u) { Sauvegardes::creer($c, 'manuelle', (string)$u['nom']); return sauvegardeEtat_($c); })),
+        'sauvegardesDiagnostic' => $H(['admin'], function ($u, $a) { Tenants::requireOwner($u); return sauvegardeDiagnostic_(); }), 'sauvegardesEtat' => $H(['admin'], fn($u, $a) => sauvegardeStation_(fn($c) => sauvegardeEtat_($c))), 'sauvegardeCreer' => $H(['admin'], fn($u, $a) => sauvegardeStation_(function ($c) use ($u) { Sauvegardes::creer($c, 'manuelle', (string)$u['nom']); return sauvegardeEtat_($c); })),
         'sauvegardeTelecharger' => $H(['admin'], fn($u, $a) => sauvegardeStation_(fn($c) => Sauvegardes::fichier((string)($a[0] ?? ''), $c))),
         'sauvegardeRestaurer' => $H(['admin'], fn($u, $a) => sauvegardeStation_(fn($c) => Sauvegardes::restaurer((string)($a[0] ?? ''), $c, (string)($a[1] ?? ''), (string)$u['nom']))),
         'clients' => $H(['admin'], fn($u, $a) => Tenants::clients($u)), 'clientCreate' => $H(['admin'], fn($u, $a) => Tenants::create($u, $a[0] ?? []), true),

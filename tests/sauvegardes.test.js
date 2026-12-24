@@ -85,5 +85,9 @@ test('restauration : garde-fous (espace croisé, éditeur, confirmation) puis re
   // l'annuaire des clients n'est jamais dans une sauvegarde
   const bin = fs.readdirSync(path.join(dossier, 'sauvegardes', 'ALPHA')).filter((f) => f.endsWith('.sbk'));
   assert.ok(bin.length >= 1);
+  // diagnostic réservé au compte éditeur : dossier, chiffrement, clé de la console
+  const diag = app.ok(app.call(proprio, 'sauvegardesDiagnostic')); const par = (n) => diag.find((l) => l.nom === n);
+  assert.ok(par('data_dir existe').ok && par('data_dir écriture').ok && par('dossier des sauvegardes').ok && par('lecture de la liste').ok && par('openssl').ok, JSON.stringify(diag));
+  assert.ok(!JSON.stringify(diag).includes(CLE), 'aucune clé dans le diagnostic');
   serveur.kill();
 });

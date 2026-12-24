@@ -103,9 +103,15 @@ function ReglagesPage() {
   return h('div', { class: 'stack' }, nonConfig() ? h('section', { class: 'card stack' }, h('h2', null, '🚀 ' + tr('Modèle de station')), ModeleChoix()) : null,
     h('section', { class: 'card stack' }, h('h2', null, '⛽ ' + tr('Ma station')), h('div', { class: 'row' }, field('Nom de la station', nom, 'grow2'), field('Icône', emo, 'auto'), field('Devise', dev)), h('div', { class: 'row' }, field('Adresse', adr, 'grow2'), field('Téléphone', tel), field('NIF / RC', nif))),
     h('section', { class: 'card stack' }, h('h2', null, '🎯 ' + tr('Contrôles et alertes')), h('div', { class: 'row' }, field('Écart de caisse toléré par poste', tc), field('Écart de cuve toléré (litres)', tu), field('Alerte stock bas (par défaut)', seuil)), h('label', { class: 'inline' }, sn, tr('Autoriser la vente au comptoir sans stock'))),
-    box, btn, cfg, S.me.code && S.me.code !== 'ADMIN' && S.me.code !== 'DEMO' ? SauvegardesCard() : null, h('section', { class: 'card' }, h('h2', null, '🏷️ ' + tr('Version')), ver));
+    box, btn, cfg, S.me.code && S.me.code !== 'ADMIN' && S.me.code !== 'DEMO' ? SauvegardesCard() : null, S.me.owner ? DiagSauvegardesCard() : null, h('section', { class: 'card' }, h('h2', null, '🏷️ ' + tr('Version')), ver));
 }
 /** Sauvegardes de la station : les copies de chaque nuit sont programmées par JawlaDev ; ici, voir la liste, en faire une, la télécharger ou restaurer. */
+function DiagSauvegardesCard() {   // compte éditeur : pourquoi la console ne lit pas les sauvegardes de cette application
+  var out = h('div', { class: 'stack' }); var box = msgBox(); var btn = h('button', { type: 'button' }, tr('Vérifier'));
+  btn.onclick = function () { act(btn, box, function () { return call('sauvegardesDiagnostic'); }).then(function (r) { if (!r) return;
+    out.replaceChildren(r.map(function (l) { return h('p', { style: 'margin:2px 0' }, (l.ok ? '✅ ' : '❌ ') + l.nom + (l.detail ? ' : ' + l.detail : '')); })); }); };
+  return h('section', { class: 'card' }, h('h2', null, '🛟 ' + tr('Diagnostic des sauvegardes')), h('p', { class: 'muted' }, tr('Vérifie le dossier de données, le chiffrement et la clé de la console, sans afficher aucun secret.')), box, btn, out);
+}
 function SauvegardesCard() {
   var corps = h('div', { class: 'stack' }); var box = msgBox();
   var typeNom = { auto: 'Automatique', manuelle: 'Manuelle', avant_restauration: 'Avant une restauration' };
