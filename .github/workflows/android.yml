@@ -36,8 +36,15 @@ jobs:
           yes | bubblewrap update --skipVersionUpgrade
           # Le projet généré pointe sur jcenter (service fermé) : on le remplace par mavenCentral.
           sed -i 's/jcenter()/mavenCentral()/' build.gradle
+          # R8 (minifyEnabled true) renomme une classe d'androidbrowserhelper : l'appli plante au lancement (« Component class R.u does not exist »). On le désactive et on vérifie.
+          sed -i 's/minifyEnabled true/minifyEnabled false/' app/build.gradle
+          if grep -qE "minifyEnabled[[:space:]]+true|shrinkResources[[:space:]]+true" app/build.gradle; then echo "minify encore actif : paquet refusé"; exit 1; fi
           # Maven Central répond parfois « 429 » : on relance (les fichiers déjà reçus restent en cache).
           for i in 1 2 3 4; do bubblewrap build --skipPwaValidation < /dev/null && break || { [ "$i" = 4 ] && exit 1; sleep 30; }; done
+      - name: "Contrôle (la classe de lancement n'est pas renommée par R8)"
+        run: |
+          "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump xmltree --file AndroidManifest.xml build-android/app-release-signed.apk | grep -q "com.jawladev.pompa.LauncherActivity" || { echo "LauncherActivity absente du manifeste"; exit 1; }
+          unzip -p build-android/app-release-signed.apk classes.dex | strings | grep -q "com/google/androidbrowserhelper/trusted/LauncherActivity" || { echo "classes androidbrowserhelper renommées (minify actif ?) : paquet refusé"; exit 1; }
       - name: Résumé du paquet (aapt2 dump badging)
         run: |
           { echo '### Paquet Android'; echo '```'; "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump badging build-android/app-release-signed.apk | grep -E "^package|application-label:|sdkVersion|targetSdkVersion|launchable"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
