@@ -126,6 +126,43 @@ class Tenants {
             $b = Agents::get($a['id']); return ['id' => $b['id'], 'nom' => $b['nom'], 'email' => $b['email'], 'password' => $password];
         });
     }
+    // ---- Utilisateurs d'un client (tous : gérants, responsables, agents, comptes client) : Modifier / Mot de passe / Envoyer l'accès / Désactiver.
+    private static function pseudoAdmin(array $user): array { return ['role' => 'admin', 'id' => '', 'nom' => $user['nom'], 'email' => $user['email']]; }
+    private static function userView(array $a): array { return ['id' => $a['id'], 'nom' => $a['nom'], 'email' => $a['email'], 'role' => $a['role'], 'fonction' => $a['fonction'] ?? '', 'contrat' => $a['contrat'], 'actif' => $a['actif'], 'vehicule' => ($a['type'] ?? '') === 'vehicule']; }
+    public static function usersAll(?array $user, $code): array {
+        self::requireOwner($user); $ordre = ['admin' => 1, 'chef' => 2, 'agent' => 3, 'client' => 4];
+        return self::inClient(self::mustFind($code), function () use ($ordre) {
+            $l = array_map(fn($a) => self::userView($a), Store::readTable('Agents'));
+            usort($l, fn($x, $y) => (($ordre[$x['role']] ?? 9) <=> ($ordre[$y['role']] ?? 9)) ?: strcasecmp((string)$x['nom'], (string)$y['nom'])); return $l;
+        });
+    }
+    private static function mustUser($id): array {
+        foreach (Store::readTable('Agents') as $a) if ($a['id'] === $id) return $a;
+        throw httpErr_('Utilisateur introuvable');
+    }
+    public static function userUpdate(?array $user, $code, $id, $o): array {
+        self::requireOwner($user); $o = $o ?? [];
+        return self::inClient(self::mustFind($code), function () use ($user, $id, $o) {
+            $a = self::mustUser($id); $data = [];
+            foreach (['nom', 'email', 'fonction'] as $k) if (array_key_exists($k, $o)) $data[$k] = $o[$k];
+            if (array_key_exists('actif', $o)) {
+                $data['actif'] = !empty($o['actif']);
+                if (!$data['actif'] && $a['role'] === 'admin' && count(array_filter(Store::readTable('Agents'), fn($x) => $x['role'] === 'admin' && $x['actif'] === '1' && $x['id'] !== $id)) === 0) throw httpErr_('Impossible de désactiver le dernier administrateur actif de ce client');
+            }
+            return self::userView(Agents::update(self::pseudoAdmin($user), $id, $data));
+        });
+    }
+    public static function userPassword(?array $user, $code, $id, $password): array {
+        self::requireOwner($user);
+        return self::inClient(self::mustFind($code), function () use ($user, $id, $password) {
+            $a = self::mustUser($id); $pw = (string)($password ?? '') !== '' ? (string)$password : substr(str_replace('-', '', uuid_()), 0, 10);
+            Agents::setPassword(self::pseudoAdmin($user), $a['id'], $pw); return ['id' => $a['id'], 'email' => $a['email'], 'password' => $pw];
+        });
+    }
+    public static function userSendAccess(?array $user, $code, $id): array {
+        self::requireOwner($user);
+        return self::inClient(self::mustFind($code), function () use ($user, $id) { self::mustUser($id); return Agents::sendAccess(self::pseudoAdmin($user), $id); });
+    }
     public static function remove(?array $user, $code, $confirm): array {
         self::requireOwner($user); $c = self::mustFind($code);
         if ($c['classeur_id'] === '') throw httpErr_('Le classeur principal (annuaire, éditeur) ne peut pas être supprimé');

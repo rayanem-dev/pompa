@@ -3,6 +3,7 @@
  * Public (page d'accueil, pompistes) : points sans marqueur ; gérant : sans « § » ; éditeur : tout (marqueurs retirés).
  */
 var CHANGELOG = [
+  { v: '1.5.12', date: '2026-12-25', titre: 'Mise à jour', points: ['Mise à jour des éléments communs de l’application (pied de page).', '§ compte éditeur : liste de tous les utilisateurs d’un client (modifier, mot de passe, envoyer l’accès par e-mail, désactiver) ; briques de lib resynchronisées.'] },
   { v: '1.5.11', date: '2026-12-24', titre: 'Android', points: ['Impression des bordereaux adaptée à Android (préparation de l’application Android).', '~ android/ : configuration TWA (Bubblewrap), assetlinks.json généré, workflow de compilation manuel.'] },
   { v: '1.5.10', date: '2026-12-24', titre: 'Sauvegardes', points: ['§ Diagnostic des sauvegardes pour le compte éditeur (dossier de données, chiffrement, clé de la console).'] },
   { v: '1.5.9', date: '2026-12-23', titre: 'Assistant', points: ['Le bouton de l’assistant Naïm devient une pastille ronde et propose d’essayer gratuitement.', '~ brique naim 1.3.0 de lib.'] },

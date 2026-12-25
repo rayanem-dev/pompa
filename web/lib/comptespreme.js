@@ -99,20 +99,40 @@ function ClientsPage() {
       h('div', { class: 'row' }, field("E-mail de l'administrateur", bind('admin_email', 'email'), 'grow2'), field("Nom de l'administrateur", bind('admin_nom')), field('Contact', bind('contact')), field('Fin de licence', bind('fin_licence', 'date'))),
       h('label', { class: 'inline' }, share, " Donner à l'administrateur du client un accès en lecture au classeur Google (déconseillé : il contient les empreintes des mots de passe ; l'application n'en a pas besoin)"),
       box, btn);
-    function adminPanel(c, redraw) {
-      var box = msgBox(); var body = h('div', null, loading());
-      call('clientAdmins', c.code).then(function (list) {
-        if (!list.length) { body.replaceChildren(h('p', { class: 'muted' }, 'Aucun gérant (administrateur) dans ce classeur.')); return; }
-        var cur = list[0]; var sel = h('select', null, list.map(function (a) { return h('option', { value: a.id }, a.nom + ' — ' + a.email); }));
-        var email = h('input', { type: 'email', value: cur.email }); var nom = h('input', { value: cur.nom }); var pw = h('input', { placeholder: 'laisser vide = inchangé' });
-        sel.onchange = function () { cur = list.filter(function (a) { return a.id === sel.value; })[0]; email.value = cur.email; nom.value = cur.nom; pw.value = ''; };
-        var save = h('button', { class: 'primary', type: 'button' }, 'Enregistrer'); var reset = h('button', { type: 'button' }, 'Réinitialiser le mot de passe');
-        var show = function (r) { if (!r) return; cur.email = r.email; cur.nom = r.nom; box.show('✓ Gérant mis à jour : ' + r.email + (r.password ? ' — mot de passe : ' + r.password + ' (à communiquer)' : '') + '.', true); pw.value = ''; };
-        save.onclick = function () { act(save, box, function () { return call('clientAdminUpdate', c.code, { id: cur.id, email: email.value, nom: nom.value, password: pw.value }); }).then(show); };
-        reset.onclick = function () { if (window.confirm('Générer un nouveau mot de passe provisoire pour ' + cur.email + ' ?')) act(reset, box, function () { return call('clientAdminUpdate', c.code, { id: cur.id, reinit: true }); }).then(show); };
-        body.replaceChildren.apply(body, [list.length > 1 ? field('Gérant', sel) : null, h('div', { class: 'row' }, field('E-mail (identifiant de connexion)', email, 'grow2'), field('Nom', nom), field('Nouveau mot de passe', pw)), h('div', { class: 'sendbar' }, save, reset)].filter(Boolean));
-      }).catch(function (e) { body.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
-      return h('div', { class: 'compact', style: 'padding:6px 0' }, body, box);
+    // Tous les utilisateurs du client (gérants, responsables, agents, comptes client), avec les mêmes boutons que la liste « Personnel » de Pompa :
+    // Modifier · Mot de passe · Envoyer l'accès · Désactiver / Réactiver.
+    function adminPanel(c) {
+      var box = msgBox(); var body = h('div', null, loading()); var editing = null; var users = [];
+      var roleNom = { admin: 'Gérant (admin)', chef: 'Responsable d’équipe', agent: 'Agent', client: 'Client (lecture)' };
+      function reload() { return call('clientUsersAll', c.code).then(function (l) { users = l; draw(); }).catch(function (e) { body.replaceChildren(h('p', { class: 'msg err' }, e.message)); }); }
+      function draw() {
+        if (!users.length) { body.replaceChildren(h('p', { class: 'muted' }, 'Aucun utilisateur dans ce classeur.')); return; }
+        var rows = users.map(function (u) {
+          var ed = h('button', { type: 'button' }, 'Modifier'); ed.onclick = function () { editing = editing === u.id ? null : u.id; draw(); };
+          var rp = u.vehicule ? null : h('button', { type: 'button' }, 'Mot de passe');
+          if (rp) rp.onclick = function () {
+            var p = window.prompt('Nouveau mot de passe pour ' + u.nom + ' (6 caractères min.). Laisser vide = en générer un provisoire.'); if (p === null) return;
+            act(rp, box, function () { return call('clientUserPassword', c.code, u.id, p); }).then(function (r) { if (r) box.show('✓ Mot de passe de ' + r.email + ' : ' + r.password + ' (à communiquer)', true); });
+          };
+          var sa = (u.vehicule || u.actif !== '1' || !u.email) ? null : h('button', { type: 'button', title: "Envoyer par e-mail le lien, le code entreprise, l'identifiant et un nouveau mot de passe provisoire" }, 'Envoyer l\u2019accès');
+          if (sa) sa.onclick = function () {
+            if (window.confirm('Envoyer à ' + u.nom + ' (' + u.email + ') un e-mail avec ses accès ? Un nouveau mot de passe provisoire sera généré : l\u2019ancien ne fonctionnera plus.')) act(sa, box, function () { return call('clientUserEnvoyerAcces', c.code, u.id); }).then(function (r) { if (r) box.show('✓ Accès envoyés à ' + r.to, true); });
+          };
+          var tg = h('button', { type: 'button' }, u.actif === '1' ? 'Désactiver' : 'Réactiver');
+          tg.onclick = function () { act(tg, box, function () { return call('clientUserUpdate', c.code, u.id, { actif: u.actif !== '1' }); }).then(function (r) { if (r) reload(); }); };
+          var out = [h('tr', { class: u.actif !== '1' ? 'off' : '' }, h('td', null, h('b', null, u.nom), h('small', null, u.vehicule ? 'Véhicule' : u.email)), h('td', null, u.vehicule ? '—' : roleNom[u.role] || u.role), h('td', null, u.fonction || ''), h('td', { class: 'actions' }, ed, ' ', rp, ' ', sa, ' ', tg))];
+          if (editing === u.id) {
+            var nom = h('input', { value: u.nom }); var email = h('input', { type: 'email', value: u.email, disabled: u.vehicule }); var fon = h('input', { value: u.fonction || '' });
+            var sv = h('button', { class: 'primary', type: 'button' }, 'Enregistrer');
+            sv.onclick = function () { act(sv, box, function () { return call('clientUserUpdate', c.code, u.id, u.vehicule ? { nom: nom.value, fonction: fon.value } : { nom: nom.value, email: email.value, fonction: fon.value }); }).then(function (r) { if (r) { editing = null; box.show('✓ ' + r.nom + ' mis à jour', true); reload(); } }); };
+            out.push(h('tr', null, h('td', { colspan: 4 }, h('div', { class: 'row' }, field('Nom', nom), field('E-mail (identifiant de connexion)', email, 'grow2'), field('Fonction', fon)), h('div', { class: 'sendbar' }, sv))));
+          }
+          return out;
+        });
+        body.replaceChildren(h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, ['Utilisateur', 'Rôle', 'Fonction', ''].map(function (t) { return h('th', null, t); }))), h('tbody', null, [].concat.apply([], rows)))));
+      }
+      reload();
+      return h('div', { class: 'compact', style: 'padding:6px 0' }, h('p', { class: 'muted' }, 'Utilisateurs de ' + c.nom + ' : modifier, changer le mot de passe, envoyer l\u2019accès par e-mail, désactiver.'), body, box);
     }
     var rows = [];
     data.clients.forEach(function (c) {
@@ -126,7 +146,7 @@ function ClientsPage() {
       var cl = h('button', { type: 'button' }, 'Copier le lien'); cl.onclick = function () { copy(c.lien, cl); };
       var tst = h('button', { type: 'button' }, 'Tester l\'accès'); var tm = msgBox();
       tst.onclick = function () { act(tst, tm, function () { return call('clientTest', c.code); }).then(function (r) { if (r) tm.show(r.ok ? '✓ Classeur « ' + r.classeur + ' » ouvert : ' + r.onglets + ' onglets, ' + r.administrateurs + ' administrateur(s), ' + r.agents + ' agent(s). Adresse : ' + r.adresse + '.' : r.detail, r.ok); }); };
-      var adm = h('button', { type: 'button', title: "Changer l'e-mail et le mot de passe du gérant de cette entreprise" }, 'Gérant : e-mail / mot de passe'); adm.onclick = function () { open[c.code] = !open[c.code]; draw(data); };
+      var adm = h('button', { type: 'button', title: "Voir les utilisateurs de cette entreprise : modifier, mot de passe, envoyer l'accès, désactiver" }, 'Utilisateurs'); adm.onclick = function () { open[c.code] = !open[c.code]; draw(data); };
       var enter = h('button', { type: 'button', class: 'primary', disabled: c.statut === 'suspendu', title: c.statut === 'suspendu' ? 'Client suspendu : réactivez-le (Statut) pour entrer' : "Ouvrir l'espace de ce client avec tous les droits de son administrateur (sans mot de passe)" }, 'Entrer dans l\u2019espace'); var enm = msgBox();
       enter.onclick = function () {
         act(enter, enm, function () { return call('clientAcces', c.code); }).then(function (r) {

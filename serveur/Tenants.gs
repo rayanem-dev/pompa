@@ -202,6 +202,53 @@ var Tenants = (function () {
       return { id: b.id, nom: b.nom, email: b.email, password: password };
     });
   }
+  // ---- Utilisateurs d'un client (tous : administrateurs, responsables, agents, comptes client) : Modifier / Mot de passe / Envoyer l'accès / Désactiver.
+  // Même comportement que la liste « Personnel » de Pompa, mais pour n'importe quelle entreprise cliente, depuis le compte suprême.
+  function pseudoAdmin(user) { return { role: 'admin', id: '', nom: user.nom, email: user.email }; }
+  function userView(a) { return { id: a.id, nom: a.nom, email: a.email, role: a.role, fonction: a.fonction, contrat: a.contrat, actif: a.actif, vehicule: a.type === 'vehicule' }; }
+  function usersAll(user, code) {
+    requireOwner(user);
+    var ordre = { admin: 1, chef: 2, agent: 3, client: 4 };
+    return inClient(mustFind(code), function () {
+      return Store.readTable('Agents').map(userView)
+        .sort(function (x, y) { return ((ordre[x.role] || 9) - (ordre[y.role] || 9)) || String(x.nom).localeCompare(String(y.nom), 'fr', { sensitivity: 'base' }); });
+    });
+  }
+  function mustUser(id) {
+    var a = Store.readTable('Agents').filter(function (x) { return x.id === id; })[0];
+    if (!a) throw httpErr_('Utilisateur introuvable');
+    return a;
+  }
+  // Modifier (nom, e-mail, fonction) et Désactiver / Réactiver (actif). Le dernier administrateur actif ne peut pas être désactivé.
+  function userUpdate(user, code, id, o) {
+    requireOwner(user); o = o || {};
+    return inClient(mustFind(code), function () {
+      var a = mustUser(id); var data = {};
+      ['nom', 'email', 'fonction'].forEach(function (k) { if (o[k] !== undefined) data[k] = o[k]; });
+      if (o.actif !== undefined) {
+        data.actif = !!o.actif;
+        if (!data.actif && a.role === 'admin' && Store.readTable('Agents').filter(function (x) { return x.role === 'admin' && x.actif === '1' && x.id !== id; }).length === 0) throw httpErr_('Impossible de désactiver le dernier administrateur actif de ce client');
+      }
+      return userView(Agents.update(pseudoAdmin(user), id, data));
+    });
+  }
+  // Mot de passe : saisi (6 caractères min.), ou provisoire généré si vide. Renvoyé une seule fois pour être communiqué.
+  function userPassword(user, code, id, password) {
+    requireOwner(user);
+    return inClient(mustFind(code), function () {
+      var a = mustUser(id); var pw = String(password || '') || Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+      Agents.setPassword(pseudoAdmin(user), a.id, pw);
+      return { id: a.id, email: a.email, password: pw };
+    });
+  }
+  // Envoyer l'accès : e-mail (lien, code entreprise, identifiant, nouveau mot de passe provisoire) à l'utilisateur ; l'ancien mot de passe ne fonctionne plus.
+  function userSendAccess(user, code, id) {
+    requireOwner(user);
+    return inClient(mustFind(code), function () {
+      mustUser(id);
+      return Agents.sendAccess(pseudoAdmin(user), id);
+    });
+  }
   // Suppression : l'annuaire perd la ligne et le classeur du client part à la corbeille Drive (récupérable 30 jours). Le classeur principal ne se supprime pas.
   function remove(user, code, confirm) {
     requireOwner(user);
@@ -290,5 +337,5 @@ var Tenants = (function () {
     var m = list().filter(function (r) { return !r.classeur_id; })[0];
     return m ? m.code : '';
   }
-  return { users: users, activityAll: activityAll, codeActuel: codeActuel, lien: lien, envoyerMessage: envoyerMessage, vitrine: vitrine, access: access, admins: admins, adminUpdate: adminUpdate, remove: remove, contact: contact, setContact: setContact, apropos: apropos, commentaire: commentaire, normCode: normCode, multi: multi, use: use, isOwner: isOwner, requireOwner: requireOwner, clients: clients, create: create, update: update, resolve: resolve, test: test, find: find, list: list };
+  return { users: users, activityAll: activityAll, codeActuel: codeActuel, lien: lien, envoyerMessage: envoyerMessage, vitrine: vitrine, access: access, admins: admins, adminUpdate: adminUpdate, usersAll: usersAll, userUpdate: userUpdate, userPassword: userPassword, userSendAccess: userSendAccess, remove: remove, contact: contact, setContact: setContact, apropos: apropos, commentaire: commentaire, normCode: normCode, multi: multi, use: use, isOwner: isOwner, requireOwner: requireOwner, clients: clients, create: create, update: update, resolve: resolve, test: test, find: find, list: list };
 })();

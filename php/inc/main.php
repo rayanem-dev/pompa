@@ -6,7 +6,8 @@ declare(strict_types=1);
  */
 const STAFF_ = ['admin', 'chef']; const TOUS_ = ['admin', 'chef', 'agent'];
 
-$CHANGELOG = [['v' => '1.5.11', 'date' => '2026-12-24', 'titre' => 'Android', 'points' => ['Impression des bordereaux adaptée à Android (préparation de l’application Android).', '~ android/ : configuration TWA (Bubblewrap), assetlinks.json généré, workflow de compilation manuel.']],
+$CHANGELOG = [['v' => '1.5.12', 'date' => '2026-12-25', 'titre' => 'Mise à jour', 'points' => ['Mise à jour des éléments communs de l’application (pied de page).', '§ compte éditeur : liste de tous les utilisateurs d’un client (modifier, mot de passe, envoyer l’accès par e-mail, désactiver) ; briques de lib resynchronisées.']],
+['v' => '1.5.11', 'date' => '2026-12-24', 'titre' => 'Android', 'points' => ['Impression des bordereaux adaptée à Android (préparation de l’application Android).', '~ android/ : configuration TWA (Bubblewrap), assetlinks.json généré, workflow de compilation manuel.']],
 ['v' => '1.5.10', 'date' => '2026-12-24', 'titre' => 'Sauvegardes', 'points' => ['§ Diagnostic des sauvegardes pour le compte éditeur (dossier de données, chiffrement, clé de la console).']],
 ['v' => '1.5.9', 'date' => '2026-12-23', 'titre' => 'Assistant', 'points' => ['Le bouton de l’assistant Naïm devient une pastille ronde et propose d’essayer gratuitement.', '~ brique naim 1.3.0 de lib.']],
 ['v' => '1.5.8', 'date' => '2026-12-22', 'titre' => 'Assistant', 'points' => ['Un assistant, Naïm, répond à vos questions sur l’utilisation de Pompa : bouton en bas de l’écran.', '~ brique naim 1.0.0 de lib (lit naim-kb.json).']],
@@ -164,6 +165,7 @@ function handlers(): array {
         'clients' => $H(['admin'], fn($u, $a) => Tenants::clients($u)), 'clientCreate' => $H(['admin'], fn($u, $a) => Tenants::create($u, $a[0] ?? []), true),
         'prospects' => $H(['admin'], fn($u, $a) => Prospects::list_($u)), 'prospectUpdate' => $H(['admin'], fn($u, $a) => Prospects::update($u, $a[0] ?? '', $a[1] ?? []), true), 'prospectConvertir' => $H(['admin'], fn($u, $a) => Prospects::convertir($u, $a[0] ?? '', $a[1] ?? []), true),
         'clientAcces' => $H(['admin'], fn($u, $a) => Tenants::access($u, $a[0] ?? '', $a[1] ?? null)), 'clientUtilisateurs' => $H(['admin'], fn($u, $a) => Tenants::users($u, $a[0] ?? '')), 'clientAdmins' => $H(['admin'], fn($u, $a) => Tenants::admins($u, $a[0] ?? '')),
+        'clientUsersAll' => $H(['admin'], fn($u, $a) => Tenants::usersAll($u, $a[0] ?? '')), 'clientUserUpdate' => $H(['admin'], fn($u, $a) => Tenants::userUpdate($u, $a[0] ?? '', $a[1] ?? '', $a[2] ?? []), true), 'clientUserPassword' => $H(['admin'], fn($u, $a) => Tenants::userPassword($u, $a[0] ?? '', $a[1] ?? '', $a[2] ?? null), true), 'clientUserEnvoyerAcces' => $H(['admin'], fn($u, $a) => Tenants::userSendAccess($u, $a[0] ?? '', $a[1] ?? ''), true),
         'clientAdminUpdate' => $H(['admin'], fn($u, $a) => Tenants::adminUpdate($u, $a[0] ?? '', $a[1] ?? null), true), 'clientDelete' => $H(['admin'], fn($u, $a) => Tenants::remove($u, $a[0] ?? '', $a[1] ?? ''), true),
         'editeurContact' => $H(['admin'], function ($u, $a) { Tenants::requireOwner($u); return Tenants::contact(); }), 'editeurContactSave' => $H(['admin'], fn($u, $a) => Tenants::setContact($u, $a[0] ?? []), true),
         'apropos' => $H(['admin'], fn($u, $a) => Tenants::apropos($u)), 'commentaire' => $H(['admin'], fn($u, $a) => Tenants::commentaire($u, $a[0] ?? []), true),

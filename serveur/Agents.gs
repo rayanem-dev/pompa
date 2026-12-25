@@ -61,6 +61,16 @@ var Agents = (function () {
     var a = get(id); if (!a) throw httpErr_('Utilisateur introuvable'); checkPassword(password);
     a.salt = Utilities.getUuid().replace(/-/g, ''); a.hash = hash(password, a.salt); Store.upsert('Agents', a); return true;
   }
+  // Envoyer l'accès (compte éditeur) : nouveau mot de passe provisoire (l'ancien ne fonctionne plus) envoyé par e-mail avec le lien et le code entreprise.
+  function sendAccess(user, id) {
+    var a = get(id); if (!a) throw httpErr_('Utilisateur introuvable');
+    if (a.actif !== '1') throw httpErr_('Utilisateur désactivé');
+    var pw = genPassword(); a.salt = Utilities.getUuid().replace(/-/g, ''); a.hash = hash(pw, a.salt); Store.upsert('Agents', a);
+    var code = Store.tenantCode();
+    Mail.send({ to: a.email, cta: { label: 'Ouvrir Pompa', url: CFG.APP_SHELL_URL + (code ? '?c=' + code : '') }, subject: 'Votre accès à Pompa',
+      body: 'Bonjour ' + a.nom + ',\nVoici vos accès à Pompa.\nLien : ' + CFG.APP_SHELL_URL + (code ? '?c=' + code : '') + '\n' + (code ? 'Code entreprise : ' + code + '\n' : '') + 'Identifiant : ' + a.email + '\nMot de passe provisoire : ' + pw + '\n(à changer à la première connexion)' });
+    return { envoye: true, to: a.email };
+  }
   function verify(a, password) { return !!a && a.actif === '1' && a.hash === hash(String(password || ''), a.salt); }
-  return { hash: hash, publicAgent: publicAgent, all: all, get: get, byEmail: byEmail, create: create, ensureAdmin: ensureAdmin, update: update, setPassword: setPassword, verify: verify, genPassword: genPassword };
+  return { hash: hash, publicAgent: publicAgent, all: all, get: get, byEmail: byEmail, create: create, ensureAdmin: ensureAdmin, update: update, setPassword: setPassword, sendAccess: sendAccess, verify: verify, genPassword: genPassword };
 })();

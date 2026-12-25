@@ -103,6 +103,24 @@ test('connexions : l\'éditeur voit toutes les stations, un client voit les sien
   const own = ok(call(b, 'connexions')); assert.ok(own.gens && !own.entreprises);
 });
 
+test('console : tous les utilisateurs d\'un client (modifier, mot de passe, accès par e-mail, désactiver)', () => {
+  fail(call(T.alpha, 'clientUsersAll', 'ALPHA'), /éditeur/);
+  const l = ok(call(T.owner, 'clientUsersAll', 'ALPHA')); assert.ok(l.length >= 2 && l[0].role === 'admin');
+  const ag = l.find((u) => u.role === 'agent'); assert.ok(ag);
+  const pw = ok(call(T.owner, 'clientUserPassword', 'ALPHA', ag.id, '')); assert.ok(pw.password.length >= 6);
+  ok(call(null, 'login', ag.email, pw.password, 'ALPHA'));
+  fail(call(T.owner, 'clientUserPassword', 'ALPHA', ag.id, 'abc'), /caractères|court|moins/i);
+  const adm = l.find((u) => u.role === 'admin');
+  fail(call(T.owner, 'clientUserUpdate', 'ALPHA', adm.id, { actif: false }), /dernier administrateur actif/);
+  assert.strictEqual(ok(call(T.owner, 'clientUserUpdate', 'ALPHA', ag.id, { actif: false })).actif, '0');
+  fail(call(T.owner, 'clientUserEnvoyerAcces', 'ALPHA', ag.id), /désactivé/);
+  ok(call(T.owner, 'clientUserUpdate', 'ALPHA', ag.id, { actif: true, nom: 'Agent Renommé' }));
+  fail(call(T.owner, 'clientUserUpdate', 'ALPHA', 'inconnu', { nom: 'X' }), /introuvable/);
+  const avant = env.mails.length; const r = ok(call(T.owner, 'clientUserEnvoyerAcces', 'ALPHA', ag.id)); assert.strictEqual(r.to, ag.email);
+  const m = env.mails[env.mails.length - 1]; assert.strictEqual(env.mails.length, avant + 1); assert.ok(/Mot de passe provisoire : \S{10}/.test(m.body) && /Code entreprise : ALPHA/.test(m.body));
+  const nouveau = /Mot de passe provisoire : (\S+)/.exec(m.body)[1]; fail(call(null, 'login', ag.email, pw.password, 'ALPHA'), /incorrect/); ok(call(null, 'login', ag.email, nouveau, 'ALPHA'));
+});
+
 test('console : gérant d\'un client, suppression, nouveautés par profil, charte', () => {
   const adm = ok(call(T.owner, 'clientAdmins', 'BETA')); assert.strictEqual(adm.length, 1);
   const r = ok(call(T.owner, 'clientAdminUpdate', 'BETA', { id: adm[0].id, email: 'Nouveau@Beta.dz', password: 'nouveaupw1' }));

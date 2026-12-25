@@ -55,6 +55,16 @@ class Agents {
         $a = self::get($id); if (!$a) throw httpErr_('Utilisateur introuvable'); self::checkPassword($password);
         $a['salt'] = str_replace('-', '', uuid_()); $a['hash'] = self::hash((string)$password, $a['salt']); Store::upsert('Agents', $a); return true;
     }
+    /** Envoyer l'accès (compte éditeur) : nouveau mot de passe provisoire (l'ancien ne fonctionne plus) envoyé par e-mail avec le lien et le code entreprise. */
+    public static function sendAccess(?array $user, string $id): array {
+        $a = self::get($id); if (!$a) throw httpErr_('Utilisateur introuvable');
+        if ($a['actif'] !== '1') throw httpErr_('Utilisateur désactivé');
+        $pw = self::genPassword(); $a['salt'] = str_replace('-', '', uuid_()); $a['hash'] = self::hash($pw, $a['salt']); Store::upsert('Agents', $a);
+        $code = Store::tenantCode(); $url = Cfg::shell() . ($code ? '?c=' . $code : '');
+        Mail::send(['to' => $a['email'], 'cta' => ['label' => 'Ouvrir Pompa', 'url' => $url], 'subject' => 'Votre accès à Pompa',
+            'body' => 'Bonjour ' . $a['nom'] . ",\nVoici vos accès à Pompa.\nLien : " . $url . "\n" . ($code ? 'Code entreprise : ' . $code . "\n" : '') . 'Identifiant : ' . $a['email'] . "\nMot de passe provisoire : " . $pw . "\n(à changer à la première connexion)"]);
+        return ['envoye' => true, 'to' => $a['email']];
+    }
     public static function verify(?array $a, $password): bool { return $a !== null && $a['actif'] === '1' && hash_equals($a['hash'], self::hash((string)($password ?? ''), $a['salt'])); }
 }
 
