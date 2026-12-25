@@ -34,6 +34,8 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > pompa-android.keystore
           node -e "const f='twa-manifest.json',m=JSON.parse(require('fs').readFileSync(f));m.signingKey.alias=process.env.KEY_ALIAS;require('fs').writeFileSync(f,JSON.stringify(m,null,2))"
           yes | bubblewrap update --skipVersionUpgrade
+          # Le projet généré pointe sur jcenter (service fermé) : on le remplace par mavenCentral.
+          sed -i 's/jcenter()/mavenCentral()/' build.gradle
           # Maven Central répond parfois « 429 » : on relance (les fichiers déjà reçus restent en cache).
           for i in 1 2 3 4; do bubblewrap build --skipPwaValidation < /dev/null && break || { [ "$i" = 4 ] && exit 1; sleep 30; }; done
       - name: Résumé du paquet (aapt2 dump badging)
