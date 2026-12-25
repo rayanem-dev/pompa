@@ -6,7 +6,7 @@ test('twa-manifest.json : paquet, adresse, version alignées sur le site', () =>
   const t = JSON.parse(lire('android/twa-manifest.json')); const v = JSON.parse(lire('web/version.json')).version; const man = JSON.parse(lire('web/manifest.json'));
   assert.strictEqual(t.packageId, 'com.jawladev.pompa'); assert.strictEqual(t.host, 'pompa.jawladev.com'); assert.strictEqual(t.appVersion, v);
   const [a, b, c] = v.split('.').map(Number); assert.strictEqual(t.appVersionCode, a * 10000 + b * 100 + c);
-  assert.strictEqual(t.themeColor.toLowerCase(), man.theme_color.toLowerCase()); assert.strictEqual(t.enableNotifications, false);
+  assert.strictEqual(t.themeColor.toLowerCase(), man.theme_color.toLowerCase()); assert.strictEqual(t.enableNotifications, false); assert.strictEqual(t.enableSiteSettingsShortcut, true, 'sinon ManageDataLauncherActivity manque et l\'appli plante au lancement');
   assert.ok(!/github\.io|raw\.githubusercontent/.test(JSON.stringify(t)));
 });
 test('aucune clé de signature ni mot de passe dans le dépôt', () => {

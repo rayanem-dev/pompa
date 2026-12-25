@@ -44,6 +44,7 @@ jobs:
       - name: "Contrôle (la classe de lancement n'est pas renommée par R8)"
         run: |
           "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump xmltree --file AndroidManifest.xml build-android/app-release-signed.apk | grep -q "com.jawladev.pompa.LauncherActivity" || { echo "LauncherActivity absente du manifeste"; exit 1; }
+          "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump xmltree --file AndroidManifest.xml build-android/app-release-signed.apk | grep -q "ManageDataLauncherActivity" || { echo "ManageDataLauncherActivity absente du manifeste (enableSiteSettingsShortcut doit être true) : l'appli planterait au lancement"; exit 1; }
           unzip -p build-android/app-release-signed.apk classes.dex | strings | grep -q "com/google/androidbrowserhelper/trusted/LauncherActivity" || { echo "classes androidbrowserhelper renommées (minify actif ?) : paquet refusé"; exit 1; }
       - name: Résumé du paquet (aapt2 dump badging)
         run: |
