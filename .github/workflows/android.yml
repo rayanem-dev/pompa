@@ -1,7 +1,14 @@
 # Appli Android (TWA, Bubblewrap) : compilation MANUELLE, avec la clé de signature du propriétaire (secrets GitHub). Rien n'est publié sur le Play Store par ce workflow.
+# Option « cle_de_test » : clé jetable générée dans le job (aucun secret), pour essayer la chaîne ; le paquet n’est jamais publiable.
 # Secrets à créer (Settings → Secrets and variables → Actions) : ANDROID_KEYSTORE_B64 (le fichier .keystore en base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
 name: Android (paquet signé)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      cle_de_test:
+        description: "Signer avec une clé de TEST jetable générée dans le job (aucun secret requis) : paquet d'essai, jamais publiable"
+        type: boolean
+        default: false
 permissions: { contents: read }
 jobs:
   android:
@@ -14,16 +21,23 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
         with: { packages: '' }   # le paquet « tools » (disparu) est demandé par défaut et fait échouer le job ; on installe nous-mêmes ce qu'il faut
+      - name: Clé de test jetable (aucun secret)
+        if: ${{ inputs.cle_de_test }}
+        run: |
+          PW=$(openssl rand -hex 16); echo "::add-mask::$PW"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/test.keystore" -alias pompa -keyalg RSA -keysize 2048 -validity 30 -storepass "$PW" -keypass "$PW" -dname "CN=Pompa TEST"
+          { echo "TEST_PW=$PW"; echo "TEST_B64=$(base64 -w0 "$RUNNER_TEMP/test.keystore")"; } >> "$GITHUB_ENV"
       - name: Vérifier la présence des secrets
+        if: ${{ !inputs.cle_de_test }}
         env: { K: '${{ secrets.ANDROID_KEYSTORE_B64 }}', P: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}', A: '${{ secrets.ANDROID_KEY_ALIAS }}', Q: '${{ secrets.ANDROID_KEY_PASSWORD }}' }
         run: |
           for v in K P A Q; do [ -n "${!v}" ] || { echo "Secret Android manquant : le propriétaire doit les créer (voir android/README.md)."; exit 1; }; done
       - name: Compiler
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEYSTORE_B64: ${{ inputs.cle_de_test && env.TEST_B64 || secrets.ANDROID_KEYSTORE_B64 }}
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ inputs.cle_de_test && env.TEST_PW || secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ inputs.cle_de_test && env.TEST_PW || secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ inputs.cle_de_test && 'pompa' || secrets.ANDROID_KEY_ALIAS }}
         run: |
           # SDK : Bubblewrap 1.28 exige build-tools 36.1.0 et un dossier « tools » (ou « bin ») à la racine du SDK.
           yes | sdkmanager --licenses > /dev/null || true
@@ -52,7 +66,7 @@ jobs:
           { echo '### Paquet Android'; echo '```'; "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump badging build-android/app-release-signed.apk | grep -E "^package|application-label:|sdkVersion|targetSdkVersion|launchable"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: pompa-android
+          name: ${{ inputs.cle_de_test && 'pompa-android-TEST-ne-pas-publier' || 'pompa-android' }}
           path: |
             build-android/app-release-signed.apk
             build-android/app-release-bundle.aab
