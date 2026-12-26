@@ -71,3 +71,32 @@ jobs:
             build-android/app-release-signed.apk
             build-android/app-release-bundle.aab
           retention-days: 14
+  lancement:
+    # Essai de lancement dans un émulateur Android 14 (aucun secret : l'APK vient du job précédent). Attrape les plantages au démarrage (R8, composants manquants).
+    needs: android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.cle_de_test && 'pompa-android-TEST-ne-pas-publier' || 'pompa-android' }}
+          path: apk
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: sh android/tests/lancement.sh apk/app-release-signed.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lancement-emulateur
+          path: |
+            lancement.log
+            lancement.png
+          retention-days: 7
+          if-no-files-found: ignore
